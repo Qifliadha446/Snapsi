@@ -1,0 +1,23 @@
+.gradle/
+build/
+/local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+
+# Signing secrets (safety net: the real keystore lives outside the project)
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Release binaries go to GitHub Releases, not the repo
+releases/
+
+# Large or private working files
+specs/
+docs/design-check/
+SNAPSI UI/
+SNAPSI-PROJECT-DETAILS.txt
+docs/readme/_preview_sheet.jpg
