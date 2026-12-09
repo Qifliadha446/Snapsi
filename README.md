@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/readme/logo.png" alt="Snapsi logo" width="120" />
+<img src="docs/readme/logo.jpg" alt="Snapsi" width="420" />
 
-# Snapsi
+### Every Moment, Everyone.
 
 **An offline-first Android photo booth that runs a whole paid event on one tablet.**
 
@@ -21,20 +21,26 @@ No internet. No server. No account.
 
 ---
 
-## 📸 Screenshots
+## 📸 Interface
 
-<p align="center">
-  <img src="docs/readme/01-idle.png" width="200" alt="Idle screen" />
-  <img src="docs/readme/02-layout.png" width="200" alt="Choose a layout" />
-  <img src="docs/readme/03-payment.png" width="200" alt="QRIS payment" />
-  <img src="docs/readme/04-capture.png" width="200" alt="Capture" />
-</p>
-<p align="center">
-  <img src="docs/readme/05-review.png" width="200" alt="Review and filters" />
-  <img src="docs/readme/06-print.png" width="200" alt="Printing" />
-  <img src="docs/readme/07-download-qr.png" width="200" alt="Download QR" />
-  <img src="docs/readme/08-dashboard.png" width="200" alt="Staff dashboard" />
-</p>
+<table>
+  <tr>
+    <td align="center"><img src="docs/readme/01-idle.jpg" width="180" /><br/><sub>Idle screen</sub></td>
+    <td align="center"><img src="docs/readme/02-layout.jpg" width="180" /><br/><sub>Choose a layout</sub></td>
+    <td align="center"><img src="docs/readme/03-package.jpg" width="180" /><br/><sub>Choose a package</sub></td>
+    <td align="center"><img src="docs/readme/04-camera.jpg" width="180" /><br/><sub>Tap when ready</sub></td>
+    <td align="center"><img src="docs/readme/05-countdown.jpg" width="180" /><br/><sub>Countdown</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/readme/06-printing.jpg" width="180" /><br/><sub>Printing</sub></td>
+    <td align="center"><img src="docs/readme/07-download-qr.jpg" width="180" /><br/><sub>Download over Wi-Fi</sub></td>
+    <td align="center"><img src="docs/readme/08-play-again.jpg" width="180" /><br/><sub>Play again?</sub></td>
+    <td align="center"><img src="docs/readme/09-pause.jpg" width="180" /><br/><sub>Booth paused</sub></td>
+    <td align="center"><img src="docs/readme/10-staff-readiness.jpg" width="180" /><br/><sub>Staff readiness check</sub></td>
+  </tr>
+</table>
+
+<sub>Guest screens are in Indonesian by default; English is built in.</sub>
 
 ---
 
@@ -224,6 +230,13 @@ Release builds read the signing config from a local properties file, an environm
 - Not yet tested on the real booth tablet and printer (emulator and automated tests so far)
 - Static QRIS needs staff to confirm each payment
 - One Bluetooth thermal printer; offline QR sharing only
+
+---
+
+## 📚 Documentation
+
+- `docs/`: plan, progress log, 149 recorded design decisions, release process, test checklist and results
+- `KNOWLEDGE BASE/`: a 30-file bilingual handbook for owners, staff, designers and developers (plus a combined PDF)
 
 ---
 
