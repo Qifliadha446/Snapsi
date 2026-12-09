@@ -1,0 +1,111 @@
+package com.snapsi.booth.core.print
+
+/** Queue retry rules (F41 reconnect schedule + F19 give-up rule, D51). */
+object RetryPolicy {
+    const val MAX_ATTEMPTS = 10
+    const val MAX_AGE_MS = 30 * 60_000L
+    const val PAPER_POLL_MS = 5_000L
+
+    /** Delay before the next try after [attempts] failed connection attempts: 1, 2, 4, 8 s, then every 15 s. */
+    fun reconnectDelayMs(attempts: Int): Long = when {
+        attempts <= 1 -> 1_000
+        attempts == 2 -> 2_000
+        attempts == 3 -> 4_000
+        attempts == 4 -> 8_000
+        else -> 15_000
+    }
+
+    /** A record gives up (becomes failed) after 10 attempts or 30 minutes. */
+    fun shouldGiveUp(attempts: Int, createdAt: Long, now: Long): Boolean =
+        attempts >= MAX_ATTEMPTS || now - createdAt >= MAX_AGE_MS
+}
+
+/** Print limits (F32 Limits, F19 settings, D38, D53). */
+object PrintLimits {
+    enum class Verdict { ALLOWED, EVENT_LIMIT, GUEST_LIMIT }
+
+    /**
+     * @param eventSheets sheets already printed or reserved (pending/in progress) for the event
+     * @param sessionSheets sheets printed or reserved for this guest session
+     */
+    fun check(
+        copies: Int,
+        eventSheets: Int,
+        sessionSheets: Int,
+        maxCopiesPerGuest: Int,
+        limitEvent: Boolean,
+        maxPrintsPerEvent: Int,
+    ): Verdict = when {
+        sessionSheets + copies > maxCopiesPerGuest -> Verdict.GUEST_LIMIT
+        limitEvent && eventSheets + copies > maxPrintsPerEvent -> Verdict.EVENT_LIMIT
+        else -> Verdict.ALLOWED
+    }
+
+    /** Copies the guest may still request in one go. */
+    fun remainingForGuest(sessionSheets: Int, maxCopiesPerGuest: Int, limitEvent: Boolean, maxPrintsPerEvent: Int, eventSheets: Int): Int {
+        val guest = maxCopiesPerGuest - sessionSheets
+        val event = if (limitEvent) maxPrintsPerEvent - eventSheets else Int.MAX_VALUE
+        return minOf(guest, event).coerceAtLeast(0)
+    }
+}
+
+/** Sharing-screen print button state (F13 phase 4 table). */
+enum class PrintButtonState { HIDDEN, READY, NEEDS_PAYMENT, QUEUED, PRINTING, PRINTED, PROBLEM, LIMIT_REACHED }
+
+object PrintButtonRules {
+    /**
+     * @param newestStatus status of the session's newest print record, or null if none
+     * @param paidExtraAvailable extra copies can be bought (price > 0) once the free allowance is used
+     */
+    fun state(
+        printEnabled: Boolean,
+        printerSetUp: Boolean,
+        newestStatus: String?,
+        remainingFree: Int,
+        paidExtraAvailable: Boolean,
+        eventLimitReached: Boolean,
+    ): PrintButtonState {
+        if (!printEnabled || !printerSetUp) return PrintButtonState.HIDDEN
+        when (newestStatus) {
+            "pending" -> return PrintButtonState.QUEUED
+            "inProgress" -> return PrintButtonState.PRINTING
+            "failed", "uncertain" -> return PrintButtonState.PROBLEM
+        }
+        if (eventLimitReached) return if (newestStatus == "sent") PrintButtonState.PRINTED else PrintButtonState.LIMIT_REACHED
+        // "Printed ✓" becomes Ready again while more copies are allowed (free or paid).
+        if (remainingFree > 0) return PrintButtonState.READY
+        if (paidExtraAvailable) return PrintButtonState.NEEDS_PAYMENT
+        return if (newestStatus == "sent") PrintButtonState.PRINTED else PrintButtonState.LIMIT_REACHED
+    }
+}
+
+/** What the guest printing screen shows (Round A). */
+enum class PrintPhase { WAITING, PRINTING, DONE, PAPER_OUT, NOT_CONNECTED, FAILED, CANCELLED }
+
+object PrintPhaseRules {
+    /** Printer errors (PrinterError names) that mean "the printer isn't reachable" for the guest. */
+    private val NOT_CONNECTED = setOf("BLUETOOTH_OFF", "NO_PERMISSION", "NOT_SET_UP", "NOT_CONNECTED", "NOT_RESPONDING", "INTERRUPTED")
+
+    /**
+     * [recordStatus] = newest print record status of the session (F32), [printerError] = the queue's last error
+     * name while that record waits, [paperOut] = paper sensor. Pending records with a printer problem are shown
+     * as that problem ("please call staff"); paper-out wins over a connection problem.
+     */
+    fun phase(recordStatus: String?, printerError: String?, paperOut: Boolean): PrintPhase = when (recordStatus) {
+        null -> PrintPhase.WAITING
+        "sent" -> PrintPhase.DONE
+        "failed", "uncertain" -> if (paperOut || printerError == "PAPER_OUT") PrintPhase.PAPER_OUT else PrintPhase.FAILED
+        "cancelled" -> PrintPhase.CANCELLED
+        "inProgress" -> if (paperOut) PrintPhase.PAPER_OUT else PrintPhase.PRINTING
+        else -> when {
+            paperOut || printerError == "PAPER_OUT" || printerError == "ROLL_EMPTY" -> PrintPhase.PAPER_OUT
+            printerError in NOT_CONNECTED -> PrintPhase.NOT_CONNECTED
+            else -> PrintPhase.WAITING
+        }
+    }
+
+    fun needsStaff(p: PrintPhase): Boolean = p == PrintPhase.PAPER_OUT || p == PrintPhase.NOT_CONNECTED || p == PrintPhase.FAILED
+
+    /** Retakes left for a session (Round A): [used] = the session's retake count. */
+    fun retakesLeft(enabled: Boolean, used: Int, allowed: Int): Int = if (!enabled) 0 else (allowed - used).coerceAtLeast(0)
+}
