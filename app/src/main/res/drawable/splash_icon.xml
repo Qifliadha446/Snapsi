@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash icon (phone polish round): the square app mark (white "i" with the camera as its dot + full stop), not the wide
+  wordmark, which the Android 12+ circular mask cropped to "naps". 108 × 108 viewport like the adaptive icon; the mark is
+  scaled to 80 % around the centre so it stays well inside the inner 2/3 safe circle (radius 36): the farthest corner
+  is about 25 units from the centre.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M40,28 h20 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-20 a4,4 0 0 1 -4,-4 v-10 a4,4 0 0 1 4,-4 z M45,37 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0 z M39.4,32 a1.6,1.6 0 1 0 3.2,0 a1.6,1.6 0 1 0 -3.2,0 z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M45,55 a5,5 0 0 1 10,0 v20 a5,5 0 0 1 -10,0 z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M60,74 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0 z" />
+    </group>
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera motif (V1): outline camera used as a small decoration and on the play-again card. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#00000000" android:strokeColor="#B12512" android:strokeWidth="6" android:strokeLineJoin="round"
+        android:pathData="M20,30 h10 l6,-8 h24 l6,8 h10 a8,8 0 0 1 8,8 v32 a8,8 0 0 1 -8,8 h-56 a8,8 0 0 1 -8,-8 v-32 a8,8 0 0 1 8,-8 z" />
+    <path android:fillColor="#00000000" android:strokeColor="#B12512" android:strokeWidth="6"
+        android:pathData="M34,53 a14,14 0 1 0 28,0 a14,14 0 1 0 -28,0 z" />
+    <path android:fillColor="#B12512" android:pathData="M70,40 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 z" />
+</vector>

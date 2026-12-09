@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash branding (Android 12+): the full white "snapsi." wordmark, padded inside the 200 × 80 dp branding area. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="200dp" android:height="80dp">
+        <shape android:shape="rectangle"><solid android:color="@android:color/transparent" /></shape>
+    </item>
+    <item android:width="140dp" android:height="42dp" android:gravity="center">
+        <bitmap android:src="@drawable/snapsi_logo" android:gravity="fill" android:filter="true" />
+    </item>
+</layer-list>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phone polish + release round. -->
+    <string name="p_layout_n_of">Layout %1$d of %2$d</string>
+    <string name="p_layout_preview">Preview of %1$s</string>
+</resources>

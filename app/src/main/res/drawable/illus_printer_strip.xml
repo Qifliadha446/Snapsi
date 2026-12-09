@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Printing illustration (V1): printer with a photo strip coming out; white on the red guest background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="240dp"
+    android:viewportWidth="240" android:viewportHeight="240">
+    <path android:fillColor="#F6CFC9" android:pathData="M64,186 h112 a8,8 0 0 1 8,8 v6 a8,8 0 0 1 -8,8 h-112 a8,8 0 0 1 -8,-8 v-6 a8,8 0 0 1 8,-8 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M56,100 h128 a18,18 0 0 1 18,18 v54 a18,18 0 0 1 -18,18 h-128 a18,18 0 0 1 -18,-18 v-54 a18,18 0 0 1 18,-18 z" />
+    <path android:fillColor="#8A1C0D" android:pathData="M78,110 h84 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-84 a4,4 0 0 1 -4,-4 v-4 a4,4 0 0 1 4,-4 z" />
+    <path android:fillColor="#FFFFFF" android:strokeColor="#F6CFC9" android:strokeWidth="2" android:pathData="M88,18 h64 v100 h-64 z" />
+    <path android:fillColor="#F6CFC9" android:pathData="M96,26 h48 v24 h-48 z M96,56 h48 v24 h-48 z M96,86 h48 v24 h-48 z" />
+    <path android:fillColor="#B12512" android:pathData="M104,44 l8,-8 l6,6 l4,-4 l10,10 z M104,74 l8,-8 l6,6 l4,-4 l10,10 z M104,104 l8,-8 l6,6 l4,-4 l10,10 z" />
+    <path android:fillColor="#F6CFC9" android:pathData="M70,146 h100 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-100 a4,4 0 0 1 -4,-4 v-4 a4,4 0 0 1 4,-4 z" />
+    <path android:fillColor="#B12512" android:pathData="M172,130 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0 z" />
+</vector>

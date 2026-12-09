@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Snapsi" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+
+    <!--
+      Splash (AndroidX SplashScreen, all API levels): the square app mark on red, then the normal theme.
+      The wide wordmark is not used as the icon any more: Android 12+ masks the icon to a circle (it showed "naps").
+      Android 12+ adds the full wordmark at the bottom (values-v31); older versions show the mark only.
+    -->
+    <style name="Theme.Snapsi.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/snapsi_red</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Snapsi</item>
+    </style>
+</resources>

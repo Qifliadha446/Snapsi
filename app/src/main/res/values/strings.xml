@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Snapsi</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="close">Close</string>
+    <string name="retry">Retry</string>
+    <string name="later_stage">Coming in a later version</string>
+    <string name="unit_seconds">s</string>
+    <string name="unit_hours">h</string>
+
+    <!-- PIN (F28) -->
+    <string name="pin_enter_title">Enter staff PIN</string>
+    <string name="pin_backspace">Delete digit</string>
+    <string name="pin_wrong">Wrong PIN. Try again.</string>
+    <string name="pin_wrong_warning">Wrong PIN. After 5 wrong tries the PIN pad is blocked for a while.</string>
+    <string name="pin_blocked">Too many wrong tries. Try again in %1$d s.</string>
+    <string name="pin_forgot">Forgot PIN?</string>
+    <string name="pin_recovery_title">Recovery code</string>
+    <string name="pin_recovery_help">Enter the 8-character recovery code you wrote down when the PIN was set. You can then set a new PIN.</string>
+    <string name="pin_recovery_code">Recovery code</string>
+    <string name="pin_recovery_wrong">That recovery code is not correct.</string>
+    <string name="pin_new_title">Set a new PIN</string>
+    <string name="pin_confirm_title">Enter the PIN again</string>
+    <string name="pin_rules">4 to 8 digits</string>
+    <string name="pin_mismatch">The PINs don\'t match. Start again.</string>
+    <string name="pin_too_short">Use 4 to 8 digits.</string>
+    <string name="pin_recovery_show_title">Write down your recovery code</string>
+    <string name="pin_recovery_show_body">If you forget the PIN, this code lets you set a new one. It is shown only once.</string>
+    <string name="pin_recovery_saved">I wrote it down</string>
+
+    <!-- Events (F03) -->
+    <string name="events_title">Events</string>
+    <string name="events_empty_title">No events yet</string>
+    <string name="events_empty_body">Every booth session belongs to an event. Create one to choose capture, layout, sharing and print settings.</string>
+    <string name="event_create_first">Create your first event</string>
+    <string name="event_new">New event</string>
+    <string name="event_name">Event name</string>
+    <string name="event_duplicate">Duplicate event</string>
+    <string name="event_copy_name">%1$s (copy)</string>
+    <string name="event_delete_title">Delete \"%1$s\"?</string>
+    <string name="event_delete_body">The event and its settings will be removed.</string>
+    <string name="event_delete_media">Also delete its photos and records</string>
+    <string name="event_delete_blocked">Records can\'t be deleted while a payment is still open.</string>
+    <string name="event_updated">Updated %1$s</string>
+    <string name="event_active">Active event</string>
+    <string name="event_edit_title">Edit event</string>
+    <string name="event_start">Start event</string>
+    <string name="event_close">Close event</string>
+    <string name="event_switch">Switch event</string>
+    <string name="event_section_general">General</string>
+    <string name="event_section_modes">Capture modes</string>
+    <string name="event_section_capture">Capture timing</string>
+    <string name="event_section_welcome">Welcome screen</string>
+    <string name="event_section_sharing">Sharing</string>
+    <string name="event_section_print">Printing</string>
+    <string name="no_active_event">No event is running. Choose or create an event first.</string>
+
+    <string name="mode_photo">Photo</string>
+    <string name="mode_photo_start">Take photos</string>
+    <string name="mode_gif">GIF</string>
+    <string name="mode_boomerang">Boomerang</string>
+    <string name="mode_video">Video</string>
+
+    <string name="capture_first_delay">Countdown before the first photo</string>
+    <string name="capture_between_delay">Countdown between photos</string>
+    <string name="capture_display_time">Show each photo for</string>
+    <string name="capture_publish_gallery">Save photos to the device gallery</string>
+
+    <string name="welcome_title_label">Title (empty = event name)</string>
+    <string name="welcome_subtitle_label">Subtitle</string>
+    <string name="welcome_button_color">Start button colour</string>
+    <string name="welcome_background_color">Background colour</string>
+    <string name="welcome_no_modes">No capture mode is switched on for this event. Staff: open the menu to edit the event.</string>
+
+    <string name="sharing_title_label">Sharing screen title</string>
+    <string name="sharing_timeout">Return to start after</string>
+    <string name="sharing_offline_qr">Offline QR download</string>
+    <string name="sharing_link_hours">Download link valid for</string>
+    <string name="sharing_retake">Allow retake</string>
+    <string name="sharing_retake_label">Retake button text (empty = default)</string>
+    <string name="sharing_button_position">Share button position</string>
+    <string name="position_bottom">Bottom</string>
+    <string name="position_side">Side</string>
+
+    <string name="print_enabled">Printing</string>
+    <string name="print_automatic">Print automatically after the session</string>
+    <string name="print_max_copies">Maximum copies per guest</string>
+    <string name="print_limit">Limit prints for this event</string>
+    <string name="print_max_event">Maximum prints for this event</string>
+
+    <!-- Welcome / staff menu (F06) -->
+    <string name="staff_menu">Staff menu</string>
+    <string name="staff_lock">Turn on kiosk mode</string>
+    <string name="staff_lock_help">Locks the booth and pins the screen; staff need the PIN.</string>
+    <string name="staff_unlock">Exit kiosk mode</string>
+    <string name="staff_unlock_help">Stops screen pinning and unlocks the staff controls.</string>
+
+    <!-- Settings (F29) -->
+    <string name="settings_title">Settings</string>
+    <string name="tab_event">Event</string>
+    <string name="tab_layouts">Layouts</string>
+    <string name="tab_printer">Printer</string>
+    <string name="tab_sharing">Sharing &amp; Wi-Fi</string>
+    <string name="tab_payment">Payment</string>
+    <string name="tab_records">Records</string>
+    <string name="tab_lock">Lock &amp; kiosk</string>
+    <string name="tab_about">About</string>
+
+    <string name="lock_pin_section">Staff PIN</string>
+    <string name="lock_pin_set">A PIN is set.</string>
+    <string name="lock_pin_not_set">No PIN is set. Anyone can open the settings.</string>
+    <string name="lock_set_pin">Set PIN</string>
+    <string name="lock_change_pin">Change PIN</string>
+
+    <string name="loading">Loading…</string>
+    <string name="tab_camera">Camera</string>
+    <string name="camera_section">Camera</string>
+    <string name="camera_help">Choose the lens used for photos. On phones with several back lenses each lens is listed. The default is the front camera.</string>
+    <string name="camera_none">No camera found.</string>
+
+    <!-- Capture (F10) -->
+    <string name="capture_photo_of">Photo %1$d of %2$d</string>
+    <string name="capture_processing">Creating your photo…</string>
+    <string name="capture_cancel">Stop</string>
+    <string name="capture_continue">Continue</string>
+    <string name="capture_cancel_title">Stop this session?</string>
+    <string name="capture_cancel_body">The photos taken so far will be deleted.</string>
+    <string name="capture_perm_title">Camera access needed</string>
+    <string name="capture_perm_body">The booth needs the camera to take your photos.</string>
+    <string name="capture_perm_denied">Camera access is turned off for this app. Staff: open the app settings and allow the camera.</string>
+    <string name="capture_perm_grant">Allow camera</string>
+    <string name="open_app_settings">Open app settings</string>
+    <string name="capture_storage_title">Not enough storage</string>
+    <string name="capture_storage_body">At least 50 MB of free space is needed. Free now: %1$s. Staff: delete old event media in Settings → About.</string>
+    <string name="capture_layout_error">The layout could not be loaded</string>
+    <string name="capture_camera_error">Camera problem</string>
+    <string name="capture_camera_error_body">The camera could not be started. Try again; if it keeps failing, restart the app.</string>
+    <string name="capture_shot_error">The photo could not be taken</string>
+    <string name="capture_shot_error_body">Something went wrong with the camera (attempt %1$d). Try again.</string>
+    <string name="capture_processing_error">Your photo could not be created</string>
+    <string name="capture_interrupted_title">Session paused</string>
+    <string name="capture_interrupted_body">%1$d of %2$d photos taken. Continue where you left off, or start again?</string>
+    <string name="capture_resume">Continue</string>
+    <string name="capture_restart">Start again</string>
+
+    <!-- Layouts (F09) -->
+    <string name="layouts_choose_title">Choose your layout</string>
+    <string name="layouts_shots">%1$d photos</string>
+    <string name="layouts_section">Layouts for this event</string>
+    <string name="layouts_help">Tick the layouts guests can choose from. With one layout the chooser is skipped. Import .boothlayout files from a USB drive, Downloads or a shared folder.</string>
+    <string name="layouts_import">Import .boothlayout</string>
+    <string name="layouts_imported">Layout imported</string>
+    <string name="layouts_import_failed">Import failed</string>
+    <string name="layouts_none_selected">No layout ticked: the built-in thermal strip will be used.</string>
+    <string name="layouts_meta">%1$d photos · %2$d×%3$d px · %4$d dpi</string>
+    <string name="layouts_builtin">built-in</string>
+    <string name="layouts_warnings">Show warnings</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+
+    <!-- Printing (F41, F20, F13) -->
+    <string name="printer_section">Bluetooth printer</string>
+    <string name="printer_no_bluetooth">This device has no Bluetooth.</string>
+    <string name="printer_perm_body">Snapsi needs the \"Nearby devices\" permission to use the Bluetooth printer.</string>
+    <string name="printer_perm_grant">Allow Bluetooth access</string>
+    <string name="printer_bt_enable">Turn on Bluetooth</string>
+    <string name="printer_paired_help">Choose your 80 mm printer from the paired devices. Pair new printers in Android\'s Bluetooth settings first (the PIN is often 0000 or 1234).</string>
+    <string name="printer_none_paired">No paired devices. Pair the printer in Bluetooth settings.</string>
+    <string name="printer_open_bt_settings">Open Bluetooth settings</string>
+    <string name="printer_looks_like">printer</string>
+    <string name="printer_status_section">Status and test print</string>
+    <string name="printer_selected">Printer: %1$s</string>
+    <string name="printer_connected">Connected</string>
+    <string name="printer_not_connected_short">Not connected (connects when printing)</string>
+    <string name="printer_paper_near_end">Paper is running low</string>
+    <string name="printer_test">Test print</string>
+    <string name="printer_testing">Printing…</string>
+    <string name="printer_test_ok">Test page sent. Check that the ruler reaches both edges and the grey steps are distinct.</string>
+    <string name="printer_disconnect">Disconnect</string>
+    <string name="printer_paper_section">Paper</string>
+    <string name="printer_80mm">80 mm (576 dots)</string>
+    <string name="printer_58mm">58 mm (384 dots)</string>
+    <string name="printer_cutter">Cut after each print</string>
+    <string name="printer_cutter_help">Printers without a cutter ignore this; staff tear the paper.</string>
+    <string name="printer_tuning_section">Print quality</string>
+    <string name="printer_brightness">Brightness: %1$d</string>
+    <string name="printer_contrast">Contrast: %1$s</string>
+    <string name="printer_gamma">Gamma: %1$s</string>
+    <string name="printer_dither">Dithering</string>
+    <string name="printer_threshold">Threshold (text only)</string>
+    <string name="printer_reset_tuning">Reset to defaults</string>
+    <string name="printer_preview">Preview (as the printer will print it)</string>
+    <string name="printer_advanced">Advanced sending settings</string>
+    <string name="printer_advanced_help">Lower the chunk size or raise the pauses if prints stop half way or come out garbled.</string>
+    <string name="printer_band_rows">Rows per band</string>
+    <string name="printer_chunk_size">Chunk size</string>
+    <string name="printer_chunk_delay">Pause between chunks</string>
+    <string name="printer_band_delay">Pause between bands</string>
+    <string name="printer_queue_section">Print queue</string>
+    <string name="printer_queue_empty">No waiting or failed prints.</string>
+    <string name="printer_queue_item">Session %1$s · %2$d copies</string>
+    <string name="printer_err_bt_off">Bluetooth is off</string>
+    <string name="printer_err_permission">Allow Bluetooth access</string>
+    <string name="printer_err_not_set_up">Printer not set up (or no longer paired)</string>
+    <string name="printer_err_not_connected">Printer not connected — is it on and in range?</string>
+    <string name="printer_err_paper_out">Printer out of paper</string>
+    <string name="printer_err_interrupted">Print interrupted</string>
+    <string name="printer_err_not_responding">Printer not responding — check the output</string>
+    <string name="print_service_channel">Printing</string>
+    <string name="print_service_title">Printing</string>
+    <string name="print_service_body">Sending photos to the printer</string>
+    <string name="status_pending">Waiting</string>
+    <string name="status_in_progress">Printing</string>
+    <string name="status_sent">Sent</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_uncertain">Uncertain</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="print_button">Print</string>
+    <string name="print_another">Print another</string>
+    <string name="print_buy_extra">Print another — %1$s</string>
+    <string name="print_waiting">Waiting for printer…</string>
+    <string name="print_printing">Printing…</string>
+    <string name="print_printed">Printed ✓</string>
+    <string name="print_ask_staff">Please ask staff</string>
+    <string name="print_limit_reached">Print limit reached</string>
+    <string name="print_copies_title">How many copies?</string>
+    <string name="print_problem_title">Print problem</string>
+    <string name="print_cancel_job">Cancel print</string>
+
+    <!-- Sharing hub (F13) and offline QR (F18) -->
+    <string name="share_title_default">Your photos are ready!</string>
+    <string name="share_offline_qr">Download to your phone</string>
+    <string name="share_hide_qr">Show my photo</string>
+    <string name="share_retake">Retake</string>
+    <string name="share_delete">Delete</string>
+    <string name="share_done">Done</string>
+    <string name="share_retake_title">Take the photos again?</string>
+    <string name="share_retake_body">Your current photos will be deleted.</string>
+    <string name="share_delete_title">Delete your photos?</string>
+    <string name="share_delete_body">The photos of this session will be removed from the booth.</string>
+    <string name="share_image_missing">Photo not available</string>
+    <string name="share_no_network">The booth isn\'t on a Wi-Fi network, so phones can\'t download. Staff: connect the booth to Wi-Fi.</string>
+    <string name="share_server_failed">The download server could not start.</string>
+    <string name="share_step_wifi">Join the booth Wi-Fi</string>
+    <string name="share_step_photo">Open your photos</string>
+    <string name="share_wifi_name">Wi-Fi: %1$s</string>
+    <string name="share_wifi_password">Password: %1$s</string>
+    <string name="share_photo_hint">Scan with your phone camera, then save the photos.</string>
+    <string name="share_same_wifi">Your phone must be on the same Wi-Fi as the booth.</string>
+    <string name="web_download">Download this photo</string>
+    <string name="web_download_all">Download all</string>
+    <string name="web_of">of</string>
+    <string name="web_hint">Tip: on iPhone, press and hold the photo and choose \"Save to Photos\".</string>
+    <string name="web_expired">This link has expired. Ask the booth staff for a new one.</string>
+    <string name="web_not_found">Not found</string>
+    <string name="web_welcome">Snapsi photo booth</string>
+    <string name="saved">Saved</string>
+    <string name="wifi_section">Booth Wi-Fi (for the join QR)</string>
+    <string name="wifi_help">Guests scan a QR to join this network before opening their photos. Use the network the booth itself is connected to.</string>
+    <string name="wifi_ssid">Wi-Fi name (SSID)</string>
+    <string name="wifi_use_current">Use the current Wi-Fi name</string>
+    <string name="wifi_ssid_unavailable">The Wi-Fi name can\'t be read (location permission or location is off). Type it in.</string>
+    <string name="wifi_security">Security</string>
+    <string name="wifi_open">Open</string>
+    <string name="wifi_password">Password</string>
+    <string name="wifi_hidden">Hidden network</string>
+    <string name="wifi_qr_preview">Wi-Fi QR preview</string>
+    <string name="wifi_incomplete">Enter the Wi-Fi name (and password) to show a Wi-Fi QR to guests. Without it guests must already be on the same network.</string>
+    <string name="server_section">Download server</string>
+    <string name="server_running">Running at http://%1$s:%2$d</string>
+    <string name="server_stopped">Not running (starts with the event).</string>
+    <string name="server_test_qr">Test QR</string>
+    <string name="server_stop">Stop server</string>
+    <string name="server_help">The server runs only on the local network and serves only shared sessions, through links that expire.</string>
+    <string name="server_test_help">Scan with a phone on the same Wi-Fi. A sample photo should open.</string>
+
+    <!-- Payment (F42) -->
+    <string name="unit_rupiah">IDR</string>
+    <string name="export">Export</string>
+    <string name="pay_title">Pay to start your photo session</string>
+    <string name="pay_title_extra">Pay for an extra print</string>
+    <string name="pay_instructions">Scan with any QRIS app (GoPay, OVO, DANA, ShopeePay or your m-banking app), pay the amount above, then show the success screen to the staff.</string>
+    <string name="pay_not_set_up">The payment QR is not set up. Please ask staff.</string>
+    <string name="pay_time_left">Time left: %1$d s</string>
+    <string name="pay_have_voucher">I have a voucher</string>
+    <string name="pay_staff_paid">Paid (staff)</string>
+    <string name="pay_staff_hint">Staff: check the guest\'s success screen or the merchant app, then tap Paid and enter the PIN.</string>
+    <string name="pay_confirm_title">Confirm payment of %1$s?</string>
+    <string name="pay_confirm_body">Optional: enter the last 4 characters of the reference on the guest\'s receipt, for reconciliation.</string>
+    <string name="pay_ref_note">Reference (last 4)</string>
+    <string name="pay_confirm">Confirm paid</string>
+    <string name="pay_section_event">Payment for this event</string>
+    <string name="pay_mode">Payment</string>
+    <string name="pay_mode_off">Free</string>
+    <string name="pay_mode_static">QRIS (staff confirms)</string>
+    <string name="pay_mode_dynamic">QRIS gateway (later)</string>
+    <string name="pay_no_auto_verify">No automatic verification is possible with a static QRIS: staff must confirm every payment.</string>
+    <string name="pay_price_session">Price per session</string>
+    <string name="pay_price_extra">Price per extra print (0 = not sold)</string>
+    <string name="pay_price_extra_help">Each guest gets the free copies set under Printing; further copies can be bought at this price.</string>
+    <string name="pay_timeout">Payment time limit</string>
+    <string name="pay_quick_confirm">Quick-confirm window</string>
+    <string name="pay_quick_confirm_help">After a PIN-confirmed payment, staff can confirm the next ones without the PIN for this many seconds (0 = always ask).</string>
+    <string name="pay_show_price">Show the price on the start buttons</string>
+    <string name="pay_vouchers_enabled">Accept vouchers</string>
+    <string name="pay_embed_amount">Put the amount in the QR</string>
+    <string name="pay_embed_amount_help">Guests don\'t need to type the amount. Some wallet apps reject edited codes: test with GoPay, OVO, DANA, ShopeePay and a bank app before using it.</string>
+    <string name="qris_section">Merchant QRIS (this device)</string>
+    <string name="qris_none">No QRIS set up yet.</string>
+    <string name="qris_current">Merchant: %1$s, %2$s</string>
+    <string name="qris_help">Import a photo or screenshot of your GoPay Merchant QRIS sticker. The code is checked and stored as text; changing it needs the PIN and is logged.</string>
+    <string name="qris_import_image">Import from image</string>
+    <string name="qris_paste">Paste QRIS text</string>
+    <string name="qris_unreadable">No QR code found in that image. Try a sharper, straight-on photo.</string>
+    <string name="qris_confirm_title">Use this QRIS?</string>
+    <string name="qris_confirm_body">Merchant: %1$s\nCity: %2$s\n\nCheck this is your own merchant account.</string>
+    <string name="voucher_section">Vouchers</string>
+    <string name="voucher_disabled_note">Vouchers are switched off for this event (see above).</string>
+    <string name="voucher_count">Number of codes</string>
+    <string name="voucher_uses">Uses per code</string>
+    <string name="voucher_prints">Free prints per code (0 = covers a session)</string>
+    <string name="voucher_prints_help">A session code pays for a photo session. A prints code pays for extra prints on the sharing screen.</string>
+    <string name="voucher_days">Valid for days (0 = no expiry)</string>
+    <string name="voucher_generate">Generate codes</string>
+    <string name="voucher_export_csv">Export CSV</string>
+    <string name="voucher_export_sheet">QR sheet (PDF)</string>
+    <string name="voucher_kind_session">Session</string>
+    <string name="voucher_kind_prints">%1$d print(s)</string>
+    <string name="voucher_left">%1$d of %2$d left</string>
+    <string name="voucher_expires">expires %1$s</string>
+    <string name="voucher_title">Enter your voucher</string>
+    <string name="voucher_redeem">Use voucher</string>
+    <string name="voucher_invalid">Code not valid</string>
+    <string name="voucher_used_up">This code has already been used</string>
+    <string name="voucher_expired">This code has expired</string>
+    <string name="voucher_wrong_kind">This code can\'t be used here</string>
+    <string name="voucher_blocked">Too many tries. Wait %1$d s.</string>
+
+    <!-- Records (F32) -->
+    <string name="records_status_section">Share and print records</string>
+    <string name="records_all">All</string>
+    <string name="records_print">Print</string>
+    <string name="records_offline_qr">Offline QR</string>
+    <string name="records_none">No records yet.</string>
+    <string name="records_item_meta">Session %1$s · %2$d× · %3$s</string>
+    <string name="records_media_deleted">media deleted</string>
+    <string name="records_payments_section">Payments and daily summary</string>
+    <string name="summary_sessions">Sessions: %1$d · extra prints: %2$d</string>
+    <string name="summary_qris">QRIS (staff-confirmed): %1$d · %2$s</string>
+    <string name="summary_voucher">Vouchers: %1$d</string>
+    <string name="summary_free">Free: %1$d</string>
+    <string name="summary_total">Total: %1$s</string>
+    <string name="summary_other">Cancelled/expired: %1$d · refunds: %2$d · manual overrides: %3$d</string>
+    <string name="records_pending_payments">Open payments</string>
+    <string name="records_latest_payments">Latest payments</string>
+    <string name="records_export_section">Export</string>
+    <string name="records_export_help">Exports shares.csv and payments.csv (opens in spreadsheet apps) through the share sheet.</string>
+    <string name="records_export_csv">Export CSV</string>
+    <string name="records_delete_all">Delete all records of this event</string>
+    <string name="records_delete_body">%1$d share records and %2$d payment records will be deleted. Export them first if you need them.</string>
+    <string name="records_detail_title">Record</string>
+    <string name="records_session">Session %1$s</string>
+    <string name="records_paid_by">Paid by payment %1$s</string>
+
+    <!-- About (F36) -->
+    <string name="copy">Copy</string>
+    <string name="done_ok">Done.</string>
+    <string name="about_device">Device</string>
+    <string name="about_device_name">Device name</string>
+    <string name="about_device_id">Device id: %1$s</string>
+    <string name="about_app">App</string>
+    <string name="about_built">Built %1$s</string>
+    <string name="about_licences">Open-source licences</string>
+    <string name="about_support">Support: contact your Snapsi operator. Terms and privacy policy links will be added here.</string>
+    <string name="about_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="about_autostart">Start after reboot</string>
+    <string name="about_autostart_help">Opens Snapsi when the tablet restarts. Newer Android versions may block this unless Snapsi is the home app.</string>
+    <string name="about_storage">Storage</string>
+    <string name="about_free">Free space: %1$s</string>
+    <string name="about_assets">Layouts and images: %1$s</string>
+    <string name="about_event_usage">Media %1$s · %2$d sessions · %3$d prints waiting · %4$d open payments</string>
+    <string name="about_export_event">Export event</string>
+    <string name="about_export_event_help">Creates a .boothevent file with the event settings, imported layouts and images. Photos are not included.</string>
+    <string name="about_include_records">Include share and payment records</string>
+    <string name="about_delete_media">Delete photos</string>
+    <string name="about_delete_media_body">Delete all photos of \"%1$s\" (%2$d sessions, %3$s)? Records are kept and marked \"media deleted\".</string>
+    <string name="about_actions">Data</string>
+    <string name="about_export_diag">Export diagnostics</string>
+    <string name="about_import_event">Import .boothevent</string>
+    <string name="about_import_exists_title">Event already exists</string>
+    <string name="about_import_exists_body">\"%1$s\" is already on this device. Replace it, or import a copy?</string>
+    <string name="about_import_replace">Replace</string>
+    <string name="about_import_copy">Import a copy</string>
+    <string name="about_clear_queue">Clear print queue</string>
+    <string name="about_queue_cleared">%1$d waiting prints cancelled.</string>
+    <string name="about_reset">Reset app data</string>
+    <string name="about_reset_title">Reset app data?</string>
+    <string name="about_reset_list">This deletes all events, photos, layouts, images, share and payment records, vouchers, the PIN, printer and Wi-Fi settings and the payment QR. Only the device id is kept.</string>
+    <string name="about_reset_unsynced">%1$d records or payments have not been exported yet. Export them first (Records → Export CSV).</string>
+    <string name="about_resetting">Resetting…</string>
+
+    <!-- Start-up (F01) -->
+    <string name="startup_clock_wrong">The device clock looks wrong. Record times will be wrong until it is fixed.</string>
+    <string name="startup_storage_low">Storage is almost full (less than 200 MB free).</string>
+    <string name="startup_no_modes">no capture mode is on</string>
+    <string name="startup_bad_layouts">layouts can\'t be loaded: %1$s</string>
+    <string name="startup_missing_assets">images are missing</string>
+    <string name="startup_incomplete">Event incomplete: %1$s</string>
+    <string name="whats_new_title">Updated to %1$s</string>
+    <string name="whats_new_body">Snapsi was updated. Check the printer with a test print before guests arrive.</string>
+    <string name="recover_title">Interrupted session</string>
+    <string name="recover_body">A guest session stopped unexpectedly (%1$d of %2$d photos taken). Staff: resume it or discard it.</string>
+    <string name="recover_resume">Resume</string>
+    <string name="recover_discard">Discard</string>
+    <string name="storage_problem_title">Storage problem</string>
+    <string name="storage_problem_body">Snapsi can\'t open its data. Export diagnostics for support, or reset the app data (PIN needed).</string>
+    <string name="wizard_title">Set up your booth</string>
+    <string name="wizard_language">Language</string>
+    <string name="wizard_permissions">Permissions</string>
+    <string name="wizard_event">Your first event</string>
+    <string name="wizard_event_done">Event created: %1$s</string>
+    <string name="wizard_pin">Staff PIN</string>
+    <string name="wizard_pin_help">The PIN keeps guests out of the settings. You will also get a recovery code.</string>
+    <string name="wizard_printer">Printer</string>
+    <string name="wizard_printer_help">Pair your 80 mm Bluetooth printer in Android settings, then choose it in Snapsi. You can do this later.</string>
+    <string name="wizard_printer_setup">Set up the printer now</string>
+    <string name="wizard_skip">Skip for now</string>
+    <string name="allow">Allow</string>
+    <string name="allow_all">Allow all</string>
+    <string name="perm_camera">Camera</string>
+    <string name="perm_camera_help">Needed to take photos.</string>
+    <string name="perm_bluetooth">Nearby devices (Bluetooth)</string>
+    <string name="perm_bluetooth_help">Needed for the thermal printer.</string>
+    <string name="perm_location">Location</string>
+    <string name="perm_location_help">Only used to read the Wi-Fi name for the guest Wi-Fi QR. Without it, type the name.</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_notifications_help">Shows that printing is running.</string>
+    <string name="perm_storage">Storage</string>
+    <string name="perm_storage_help">Saves photos to the gallery on older Android versions.</string>
+
+    <!-- Event check and backdrop (F05) -->
+    <string name="check_section">Check event</string>
+    <string name="check_help">Checks every image file (re-hash) and every layout of this event.</string>
+    <string name="check_run">Check now</string>
+    <string name="check_ready">Everything is ready.</string>
+    <string name="check_missing">missing — import it again</string>
+    <string name="check_corrupt">damaged — import it again</string>
+    <string name="backdrop_label">Backdrop image</string>
+    <string name="backdrop_choose">Choose image</string>
+    <string name="backdrop_change">Change image</string>
+    <string name="backdrop_remove">Remove</string>
+    <string name="backdrop_show">Show backdrop</string>
+    <string name="backdrop_fill">Fill the screen</string>
+    <string name="backdrop_fill_help">On: crop to fill. Off: fit the whole image.</string>
+
+    <string name="camera_front">Front camera</string>
+    <string name="camera_back">Back camera</string>
+    <string name="camera_external">External camera</string>
+    <string name="camera_lens">lens %1$s</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Snapsi app icon (V1): white "i" with the camera as its dot and the logo's full stop, on red. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M40,28 h20 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-20 a4,4 0 0 1 -4,-4 v-10 a4,4 0 0 1 4,-4 z M45,37 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0 z M39.4,32 a1.6,1.6 0 1 0 3.2,0 a1.6,1.6 0 1 0 -3.2,0 z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M45,55 a5,5 0 0 1 10,0 v20 a5,5 0 0 1 -10,0 z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M60,74 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0 z" />
+</vector>

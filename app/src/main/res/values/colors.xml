@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Snapsi brand (V1). Compose code uses ui/theme/Theme.kt; these are for the launcher icon and splash. -->
+    <color name="snapsi_red">#B12512</color>
+    <color name="snapsi_white">#FFFFFF</color>
+    <color name="ic_launcher_background">#B12512</color>
+</resources>

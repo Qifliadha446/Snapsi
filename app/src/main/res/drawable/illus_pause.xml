@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pause illustration (V1): camera resting on a cushion with a pause badge and a coffee cup. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="240dp"
+    android:viewportWidth="240" android:viewportHeight="240">
+    <path android:fillColor="#F6CFC9" android:pathData="M28,182 c0,-14 40,-22 92,-22 c52,0 92,8 92,22 c0,14 -40,22 -92,22 c-52,0 -92,-8 -92,-22 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M82,82 h30 a4,4 0 0 1 4,4 v8 h-38 v-8 a4,4 0 0 1 4,-4 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M64,92 h112 a14,14 0 0 1 14,14 v54 a14,14 0 0 1 -14,14 h-112 a14,14 0 0 1 -14,-14 v-54 a14,14 0 0 1 14,-14 z" />
+    <path android:fillColor="#B12512" android:pathData="M94,134 a26,26 0 1 0 52,0 a26,26 0 1 0 -52,0 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M106,134 a14,14 0 1 0 28,0 a14,14 0 1 0 -28,0 z" />
+    <path android:fillColor="#F6CFC9" android:pathData="M154,106 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0 z" />
+    <path android:fillColor="#8A1C0D" android:strokeColor="#FFFFFF" android:strokeWidth="6" android:pathData="M152,62 a28,28 0 1 0 56,0 a28,28 0 1 0 -56,0 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M170,50 h7 v24 h-7 z M183,50 h7 v24 h-7 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M194,170 h28 v18 a12,12 0 0 1 -12,12 h-4 a12,12 0 0 1 -12,-12 z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:pathData="M222,174 a7,7 0 0 1 0,14" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M202,160 c-4,-6 4,-8 0,-14 M214,160 c-4,-6 4,-8 0,-14" />
+</vector>

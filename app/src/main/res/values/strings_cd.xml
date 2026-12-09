@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round C + D strings. Indonesian in values-in/strings_cd.xml (same keys). -->
+<resources>
+    <!-- C1 guest flow -->
+    <string name="idle_brand" translatable="false">Snapsi</string>
+    <string name="capture_tap_when_ready">Tap when ready\n(photo %1$d of %2$d)</string>
+    <string name="package_choose_title">Choose your package</string>
+    <string name="package_free">Free</string>
+    <string name="package_summary">%1$s · %2$d× print</string>
+    <plurals name="package_prints">
+        <item quantity="one">%d print</item>
+        <item quantity="other">%d prints</item>
+    </plurals>
+    <plurals name="review_print_package">
+        <item quantity="one">Print my strip</item>
+        <item quantity="other">Print my %d strips</item>
+    </plurals>
+    <string name="play_again_title">Play again?</string>
+    <string name="play_again_same">Same again</string>
+    <string name="play_again_change">Change layout &amp; price</string>
+    <string name="play_again_done">Done</string>
+    <string name="share_print_shop_hint">Save the photo to your phone — you can also print more copies at any print shop.</string>
+    <string name="share_next_in">Continuing in %1$d s</string>
+    <string name="tab_idle">Idle screen</string>
+    <string name="idle_section">Idle screen video</string>
+    <string name="idle_help">Guests see this video between sessions: muted, looping, filling the screen. Without a video the screen shows only the word “Snapsi”. A tap anywhere starts a session.</string>
+    <string name="idle_video_set">Video set (%1$d MB)</string>
+    <string name="idle_video_none">No video set — the idle screen shows “Snapsi”.</string>
+    <string name="idle_video_pick">Pick an MP4 video</string>
+    <string name="idle_video_change">Change video</string>
+    <string name="idle_video_remove">Remove video</string>
+    <string name="pay_price_animation">GIF / boomerang price</string>
+    <string name="package_section">Price packages</string>
+    <string name="package_help">1–3 packages per event. Guests choose one after the layout; it sets the price and how many strips print automatically. Price 0 = free (no payment step). With one package the choice is skipped.</string>
+    <string name="package_name">Package %1$d name</string>
+    <string name="package_price">Price</string>
+    <string name="package_prints_label">Strips printed</string>
+    <string name="package_remove">Remove this package</string>
+    <string name="package_add">Add package</string>
+    <string name="package_reset">Reset to default packages</string>
+    <string name="capture_shot_trigger">Shot trigger</string>
+    <string name="capture_trigger_tap">Tap for each shot</string>
+    <string name="capture_trigger_auto">Automatic</string>
+    <string name="flow_section">Guest flow</string>
+    <string name="flow_help">Idle → layout → package → payment → camera → printing → download QR → play again.</string>
+    <string name="flow_review">Review / retake screen</string>
+    <string name="flow_review_help">Off: printing starts right after processing. On: guests see the strip first and may retake.</string>
+    <string name="flow_qr_seconds">Download QR screen</string>
+    <string name="flow_play_again_seconds">“Play again?” screen</string>
+    <string name="flow_animation_modes">Show GIF and boomerang</string>
+    <string name="flow_animation_modes_help">Adds the GIF and boomerang switches under Modes and their cards in the layout choice.</string>
+    <!-- C2 frame import -->
+    <string name="frame_import">Import frame image</string>
+    <string name="layouts_share">Share as .boothlayout</string>
+    <string name="frame_title">Import frame image</string>
+    <string name="frame_pick_section">Frame image</string>
+    <string name="frame_help">Pick a JPG or PNG frame. JPG: photos are drawn on top of the frame inside the slots. PNG with transparent windows: photos go underneath and the frame stays on top. Best width: 576 px (80 mm paper).</string>
+    <string name="frame_pick">Pick JPG / PNG</string>
+    <string name="frame_pick_other">Pick another image</string>
+    <string name="frame_unreadable">This image cannot be read (JPG or PNG up to 8,000 px).</string>
+    <string name="frame_details">Frame</string>
+    <string name="frame_width_warning">This image is %1$d px wide; the printer prints %2$d px. It was scaled to fit: %3$d × %4$d px.</string>
+    <string name="frame_kind_png_transparent">PNG with transparency: photos go under the frame.</string>
+    <string name="frame_kind_png_opaque">PNG without transparency: photos are drawn on top of the frame.</string>
+    <string name="frame_kind_jpg">JPG: photos are drawn on top of the frame.</string>
+    <string name="frame_name">Layout name</string>
+    <string name="frame_photo_count">Number of photos</string>
+    <string name="frame_detect">Detect transparent areas</string>
+    <string name="frame_detect_none">No transparent areas big enough for a photo were found.</string>
+    <string name="frame_snap">Snap to grid</string>
+    <string name="frame_snap_help">Moves and sizes slots in steps of %1$d px.</string>
+    <string name="frame_slots_section">Photo slots</string>
+    <string name="frame_slots_help">Drag a box to move it, drag the round corner to resize it, or type exact values (frame pixels).</string>
+    <string name="frame_photo_n">Photo %1$d</string>
+    <string name="frame_preview_section">Thermal preview</string>
+    <string name="frame_preview_help">How the strip looks on the thermal printer (grey boxes = photos), with the current printer tuning.</string>
+    <string name="frame_preview_show">Show thermal preview</string>
+    <string name="frame_save">Save as layout</string>
+    <!-- D1 paper roll -->
+    <string name="paper_section">Paper roll</string>
+    <string name="paper_strips_left">Paper: about %1$d strips left (%2$s of %3$d m used)</string>
+    <string name="paper_low_warning">Paper is running low (under %1$d strips) — have a new roll ready.</string>
+    <string name="paper_roll_length">Roll length</string>
+    <string name="paper_roll_length_help">80 mm rolls are usually 30 m long. The count is an estimate; tap New roll when you change the paper.</string>
+    <string name="paper_feed">Feed per strip</string>
+    <string name="paper_feed_help">Paper fed out to the cutter after each strip; counted with every print.</string>
+    <string name="paper_new_roll">New roll</string>
+    <string name="paper_new_roll_body">Start counting a new %1$d m roll from zero?</string>
+    <!-- D2 strip text -->
+    <string name="text_section">Text on the strip</string>
+    <string name="text_help">Printed by the layouts’ text fields (the built-in 3-photo strip has lines for all of them). Leave a field empty to print nothing there.</string>
+    <string name="text_event_title">Title on the strip</string>
+    <string name="text_couple">Couple names</string>
+    <string name="text_couple_example">Rina &amp; Dimas</string>
+    <string name="text_hashtag">Hashtag</string>
+    <string name="text_hashtag_example">#RinaDimasWedding</string>
+    <string name="text_custom">Extra text</string>
+    <string name="text_date_format">Date format</string>
+    <string name="text_date_layout">Layout’s own</string>
+    <string name="text_date_pattern">Date pattern</string>
+    <string name="text_date_pattern_help">e.g. dd/MM/yyyy or d MMMM yyyy. Empty = each layout’s own format.</string>
+    <string name="text_date_pattern_invalid">Not a valid date pattern — not saved.</string>
+    <string name="text_placeholders_help">Layout designers: field sources coupleNames, hashtag, customText, eventName, date; or {couple}, {hashtag}, {custom}, {event}, {date} inside a text layer.</string>
+    <string name="text_preview">Preview</string>
+    <!-- D3 sounds -->
+    <string name="tab_sound">Sounds</string>
+    <string name="sound_section">Sounds</string>
+    <string name="sound_enabled">Sounds on</string>
+    <string name="sound_enabled_help">Off silences the countdown voice, shutter and idle music for this event.</string>
+    <string name="sound_volume">Voice and shutter volume</string>
+    <string name="sound_voice_section">Countdown voice</string>
+    <string name="sound_voice">Speak the countdown</string>
+    <string name="sound_voice_help">“Siap? Tiga… dua… satu!” or “Ready? Three… two… one!” before each photo. “Siap?” is said only when the countdown is 4 s or longer.</string>
+    <string name="sound_lang_id">Indonesian</string>
+    <string name="sound_lang_en">English</string>
+    <string name="sound_no_indonesian">This tablet has no Indonesian text-to-speech voice, so English is used. Install one in Android settings or pick a recorded file.</string>
+    <string name="sound_voice_tts">Voice: Android text-to-speech</string>
+    <string name="sound_voice_file_set">Voice: recorded file %1$s</string>
+    <string name="sound_voice_pick">Use a recorded file</string>
+    <string name="sound_voice_change">Change recorded file</string>
+    <string name="sound_voice_remove">Use text-to-speech</string>
+    <string name="sound_voice_file_help">A recorded file (MP3/M4A/WAV, about 4 s, e.g. “Siap? Tiga, dua, satu!”) starts 4 seconds before the photo.</string>
+    <string name="sound_test_countdown">Test countdown</string>
+    <string name="sound_shutter_section">Shutter</string>
+    <string name="sound_test_shutter">Test shutter</string>
+    <string name="sound_music_section">Idle music</string>
+    <string name="sound_music">Play music on the idle screen</string>
+    <string name="sound_music_help">Loops while the idle screen is shown; stops when a guest starts.</string>
+    <string name="sound_music_none">No music file set.</string>
+    <string name="sound_music_set">Music: %1$s (%2$d MB)</string>
+    <string name="sound_music_pick">Pick an MP3</string>
+    <string name="sound_music_change">Change music</string>
+    <string name="sound_music_remove">Remove music</string>
+    <string name="sound_music_volume">Music volume</string>
+    <string name="sound_music_test">Play music</string>
+    <string name="sound_music_stop">Stop music</string>
+    <!-- D4 event report -->
+    <string name="report_title">Event report</string>
+    <string name="report_section">End of event</string>
+    <string name="report_section_help">Sessions, revenue, prints, paper and vouchers per day, with CSV and PDF export; and a full backup of the event.</string>
+    <string name="report_all_days">All days</string>
+    <string name="report_sessions">Sessions</string>
+    <string name="report_sessions_completed">Completed sessions</string>
+    <string name="report_sessions_cancelled">Cancelled sessions</string>
+    <string name="report_revenue">Revenue</string>
+    <string name="report_revenue_total">Total paid</string>
+    <string name="report_by_package">By package</string>
+    <string name="report_by_payment">By payment type</string>
+    <string name="report_refunds">Refunded or to refund (not in revenue)</string>
+    <string name="report_printing">Printing</string>
+    <string name="report_strips">Strips printed</string>
+    <string name="report_paper">Paper used</string>
+    <string name="report_vouchers">Vouchers</string>
+    <string name="report_vouchers_used">Vouchers used</string>
+    <string name="report_voucher_codes">Different codes</string>
+    <string name="report_type_qris">QRIS (staff confirmed)</string>
+    <string name="report_type_voucher">Voucher</string>
+    <string name="report_type_free">Free</string>
+    <string name="report_type_gateway">Payment gateway</string>
+    <string name="report_extra_prints">Extra prints</string>
+    <string name="report_no_package">No package</string>
+    <string name="report_export_csv">Export CSV</string>
+    <string name="report_export_pdf">Export PDF summary</string>
+    <string name="report_pdf_subtitle">Event report · %1$s</string>
+    <string name="report_pdf_generated">Generated %1$s</string>
+    <string name="report_pdf_footer">Snapsi photobooth · amounts in rupiah; paper is an estimate.</string>
+    <!-- D5 backup -->
+    <string name="backup_title">Back up this event</string>
+    <string name="backup_help">One zip with every photo, strip, GIF and all records (sessions, payments, prints, vouchers, survey, report) of the active event. Keep it until the guests have their photos.</string>
+    <string name="backup_summary">%1$d photos and strips · %2$d files · about %3$s</string>
+    <string name="backup_save">Save to…</string>
+    <string name="backup_share">Share…</string>
+    <string name="backup_where">Save to: pick a USB drive, Google Drive or a folder in the file picker. Share: send it to another app (needs free space on the tablet for a copy).</string>
+    <string name="backup_progress">Progress</string>
+    <string name="backup_progress_bytes">%1$s of %2$s</string>
+    <string name="backup_done">Backup saved: %1$s (%2$s)</string>
+    <string name="backup_cancelled">Backup cancelled. The partly written file is not usable.</string>
+    <string name="backup_no_space">Not enough free space on the tablet for a copy to share. Use Save to… instead.</string>
+</resources>
