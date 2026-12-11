@@ -4,6 +4,16 @@ Panduan ini menjelaskan dasbor staf dan **setiap layar pengaturan**: tiap opsi, 
 
 > English version: [04 Staff Guide](04%20Staff%20Guide.md)
 
+## Cara jalanin booth dari nol (1.1.0)
+
+1. **Acara baru:** Dasbor atau Acara → **Acara baru**. Panduan **Siapkan acara** terbuka.
+2. **Mulai:** pilih **Mulai baru** (pengaturan bawaan Snapsi) atau **Salin dari acara sebelumnya** (menyalin layout, frame, teks strip, paket, pembayaran, layar idle, suara, survei dan alur tamu; foto dan catatan tidak pernah ikut).
+3. **Panduan:** satu langkah per layar, "langkah n dari 10". Tiap langkah menampilkan yang terpasang sekarang: **Pakai ini** untuk memakainya dan langsung ke langkah berikutnya, **Ubah** membuka editor biasa di tempat, **Lewati** hanya untuk langkah opsional. Langkah yang sudah dipakai menampilkan "Sudah dipakai" dan hanya tombol **Lanjut**. Wajib: **Nama**, **Template & frame** (minimal 1 layout), **Paket & harga** (pilih berbayar atau **Gratis**) dan **Pembayaran** bila tamu membayar (QRIS valid; coba **Tes tampilan QR**). Tiap langkah langsung tersimpan; keluar kapan saja, kartu dasbor **Setup acara n/10 → Lanjutkan setup** membawa kembali ke langkah pertama yang belum selesai.
+4. **Ringkasan:** ✓ / "dilewati" / merah "belum"; ketuk baris untuk kembali ke langkah itu. **Simpan & cek kesiapan** membuka Cek kesiapan.
+5. **Cek kesiapan:** dua grup, **Acara** (acara ini) dan **Perangkat** (tablet ini: printer, tes cetak, kertas, Wi-Fi, kamera, penyimpanan, baterai). Hanya hal wajib yang bisa merah: hal opsional yang dilewati berwarna hijau ("dilewati"), yang belum pernah dibuka abu-abu ("atur"). Kertas merah hanya bila sisa strip sama dengan atau di bawah batas peringatan (atau rol habis); tanpa rol cadangan hanya muncul catatan saat kertas hampir habis. Ketuk **perbaiki** di setiap baris merah.
+6. **mulai booth.** Bila masih ada yang wajib berwarna merah, muncul dialog daftarnya: **Lengkapi** membawa ke sana; **Tetap mulai** bertanya sekali lagi. Layar idle dan survei (opsional) tidak pernah menghalangi.
+7. **Setelah acara:** Dasbor → **Selesai acara** (ekspor, lalu tutup acara).
+
 ## Sebelum mulai: kapan PIN diminta?
 
 - Saat booth **tidak terkunci** (Anda di layar staf, kios mati), sebagian besar tindakan staf berjalan **tanpa** PIN.
@@ -29,9 +39,11 @@ Perubahan langsung tersimpan; tidak ada tombol Simpan kecuali untuk form Wi-Fi d
 | **Sesi hari ini** | Sesi selesai di acara aktif hari ini. |
 | **Pendapatan hari ini** | Jumlah pembayaran berstatus lunas hari ini. Hanya QRIS yang menghasilkan uang: sesi voucher dan gratis tercatat Rp 0. |
 | **Strip dicetak hari ini** | Semua strip yang dikirim ke printer hari ini, **termasuk cetak ulang staf**. |
-| **Sisa kertas** | "≈ n strip" dari penghitung kertas. |
+| **Sisa kertas** | "≈ n strip" dari penghitung kertas dan stok rol cadangan. Merah kalau kertas hampir habis atau rol cadangan menipis. **Ketuk** untuk membuka **Atur kertas** (lihat Gulungan kertas di bawah). |
+| Spanduk **Update x.y.z tersedia** | Hanya saat ada versi Snapsi baru (khusus layar staf, tidak pernah untuk tamu). **Update** membuka Pengaturan → Tentang → Update aplikasi. Setelah update, dasbor menampilkan "Snapsi sudah diperbarui ke x.y.z" beserta yang baru, sekali saja. |
 | **mulai booth** | Menjalankan cek kesiapan, lalu menyalakan mode kios dan membuka layar idle tamu. |
 | **Kartu kesiapan** | "Booth siap" atau jumlah cek yang perlu diperbaiki; **Cek** membuka layar kesiapan. |
+| **Setup acara n/10** (1.1.0) | Kemajuan panduan **Siapkan acara** untuk acara aktif. Hijau bila semua langkah wajib selesai; bila belum, kartu menyebut yang masih wajib. **Lanjutkan setup** membuka langkah pertama yang belum selesai. |
 | **Media acara** | Semua foto, strip dan GIF acara; bagikan, cetak atau hapus sesi. |
 | **Mulai mode slideshow** | Slideshow layar penuh foto terbaru (keluar: tekan lama pojok kanan atas + PIN). |
 | **Ubin** | Acara, Layout & Frame, Paket & Harga, Pembayaran, Printer, Wi-Fi & Download, Kamera, Alur Tamu, Layar Idle & Suara, Survei & Persetujuan, Galeri & Tampilan, Laporan, Backup, Kiosk & PIN, Tentang. |
@@ -49,7 +61,8 @@ Catatan: ubin **Layar Idle & Suara** membuka pengaturan layar idle. Pengaturan s
 
 Daftar acara. Ketuk kartu untuk menjadikannya acara aktif. Ikon di setiap kartu: **pensil** (Ubah), **salin** (Duplikat acara) dan **hapus**.
 
-- **Duplikat** menyalin pengaturan dan tautan ke layout dan gambar acara, bukan foto atau catatan. Salinannya bernama "<nama> (salinan)".
+- **Duplikat** menyalin pengaturan, tautan ke layout dan gambar acara, serta file acara itu sendiri (video dan gambar idle, musik, suara), bukan foto atau catatan. Salinannya bernama "<nama> (salinan)" dan membuka panduan **Siapkan acara** supaya tiap langkah dicek sekali lagi (1.1.0).
+- **Acara baru** membuat "Snapsi x" dan membuka panduan; nama acara adalah langkah 1 (1.1.0).
 - **Hapus** bertanya "Hapus "<nama>"?". Centang **Hapus juga foto dan catatannya** untuk ikut menghapusnya. Catatan tidak dapat dihapus selama masih ada pembayaran yang terbuka.
 
 ### Editor acara (ikon pensil, atau tab "Acara" di Pengaturan) — per acara
@@ -71,7 +84,7 @@ Editor juga berisi bagian **Alur tamu**, **Mode pemotretan**, **Mulai tanpa sent
 
 | Opsi | Bawaan | Saran | Fungsi / kapan diubah |
 |---|---|---|---|
-| **Layar idle**: Video / Latar kamera langsung / Slideshow strip terbaru | Video | Video acara, atau slideshow setelah ada foto | Tampilan saat booth menunggu. Video tanpa file menampilkan logo snapsi. |
+| **Layar idle**: Video / Gambar / Latar kamera langsung / Slideshow strip terbaru / Logo | Video | Video acara, atau slideshow setelah ada foto | Tampilan saat booth menunggu. Video tanpa file menampilkan logo snapsi. **Gambar** (1.1.0) menampilkan satu JPG/PNG layar penuh: **Pilih gambar**, lalu **Penuhi layar** (bisa terpotong) atau **Tampilkan utuh**. Gambar disalin ke dalam acara, jadi ikut saat ekspor dan backup. **Logo** hanya menampilkan logo snapsi. |
 | **Detik per foto** (khusus slideshow) | 60 dtk | 5–10 dtk | Lama tiap foto. Kolom menerima 3–600 dtk, tetapi aplikasi menyimpan minimal **15 dtk**. |
 | **Judul di layar idle (opsional)** | kosong | Nama acara | Teks besar di layar idle. |
 | **Subjudul (opsional)** | kosong | Tanggal atau hashtag | Teks kecil di bawah judul. |
@@ -191,17 +204,22 @@ Minimal satu mode pemotretan harus aktif; jika tidak, saat mulai muncul "belum a
 
 | Opsi | Bawaan | Saran | Fungsi / kapan diubah |
 |---|---|---|---|
+| **Preset printer** (1.1.0) | 80 mm standar | Preset printer Anda | **80 mm standar** (1024 B / 20 ms / 50 ms), **80 mm pelan (printer murah/lama)** (512 B / 40 ms / 100 ms), **58 mm** (384 titik, tanpa pemotong) atau **Kustom**. Preset hanya mengisi lebar kertas, pemotong, dan kecepatan kirim. **Simpan pengaturan sekarang sebagai preset** menyimpan nilai Anda dengan nama (mis. model printer), maks 5; **Hapus preset** menghapusnya. |
 | Daftar perangkat yang dipasangkan | tidak ada | Printer 80 mm Anda | Pasangkan dulu di Bluetooth Android (**Buka pengaturan Bluetooth**). Status: "Terhubung" atau "Tidak terhubung (terhubung saat mencetak)". |
 | **Uji cetak** | — | Sebelum setiap acara | Penggaris harus mencapai kedua tepi; tingkat abu-abu harus terlihat berbeda. Juga membuat baris "Tes cetak hari ini" hijau. |
 | **Putuskan** | — | — | Memutus sambungan Bluetooth. |
+| Sambungan printer selama acara (1.1.0) | — | — | **mulai booth** menyambungkan printer di latar belakang dan menjaga sambungannya sampai **Selesai acara** atau **Putuskan** — juga saat Anda membuka dasbor atau keluar kiosk sebentar. Kalau gagal tersambung, booth tetap mulai dan dasbor, menu cepat, serta layar ini menampilkan "Printer tidak tersambung…"; nyalakan printer, cetakan mencoba lagi sendiri. |
+| **Tombol cepat: Dorong kertas / Potong** (1.1.0) | — | — | **Dorong kertas** mengeluarkan kertas sekitar 3 cm; **Potong** memotong (hanya jika pemotong aktif). Keduanya tidak bisa dipakai saat sedang mencetak. |
 | Lebar kertas: **80 mm (576 titik)** / **58 mm (384 titik)** | 80 mm | Sesuai printer | Salah lebar = hasil terpotong atau sempit. |
 | **Potong setiap selesai cetak** | aktif | aktif | Printer tanpa pemotong mengabaikannya. |
+| **Kepekatan cetak** (1.1.0) | 0 | 0, lalu sesuaikan | −3…+3. Geser ke **+** kalau cetakan terlalu pucat, ke **−** kalau terlalu gelap. Kecerahan diatur otomatis — pakai ini dulu; slider di bawah untuk penyesuaian halus. |
 | **Kecerahan** | 10 | 0–20 | −50…50. Naikkan jika terlalu gelap. |
 | **Kontras** | 1,1 | 1,0–1,3 | 0,5–2,0. |
 | **Gamma** | 1,6 | 1,4–1,8 | 1,0–2,2. Lebih tinggi = nada tengah (wajah) lebih terang. |
 | **Dithering** | Floyd–Steinberg | Floyd–Steinberg untuk foto | Juga Atkinson (lebih terang, lebih kontras) dan **Ambang (khusus teks)**. |
 | **Kembalikan ke bawaan** | — | — | Mengembalikan empat pengaturan kualitas. |
-| **Pengaturan pengiriman lanjutan** | baris per pita 128, ukuran potongan 1024, jeda antar potongan 20 ms, jeda antar pita 50 ms | bawaan | Kecilkan ukuran potongan atau perpanjang jeda jika cetakan berhenti di tengah atau rusak. |
+| **Pengaturan pengiriman lanjutan** | baris per pita 128, ukuran potongan 1024, jeda antar potongan 20 ms, jeda antar pita 50 ms | bawaan | Kecilkan ukuran potongan atau perpanjang jeda jika cetakan berhenti di tengah atau rusak (atau pilih preset **80 mm pelan**). |
+| **Kirim pengaturan panas ke printer** (di Lanjutan, 1.1.0) | mati | mati | Mengirim perintah panas printer (ESC 7) sesuai kepekatan sebelum setiap cetakan. **Tidak semua printer mendukung** — banyak yang mengabaikannya. Matikan kalau hasilnya aneh. |
 | **Pratinjau** | — | — | Contoh hasil cetak printer. |
 | **Antrean cetak** | — | — | Cetakan menunggu/gagal dengan **Coba lagi** / **Batal**. |
 
@@ -209,11 +227,27 @@ Minimal satu mode pemotretan harus aktif; jika tidak, saat mulai muncul "belum a
 
 | Opsi | Bawaan | Batas | Fungsi |
 |---|---|---|---|
-| **Panjang gulungan** | 30 m | 1–500 m | Panjang satu gulungan penuh. |
 | **Kertas lebih per strip** | 15 mm | 0–100 mm | Kertas yang keluar sampai pemotong setelah tiap strip. |
-| **Gulungan baru** | — | — | Ketuk saat memasang gulungan baru; hitungan mulai dari nol. |
+| **Atur kertas** (1.1.0) | — | — | Membuka dialog di bawah. Juga terbuka saat kartu **Sisa kertas** di dasbor diketuk. |
+| **Gulungan baru** | — | — | Ketuk saat memasang gulungan baru; hitungan mulai dari nol dan **stok rol cadangan berkurang 1** (tidak pernah di bawah 0). |
 
-Layar menampilkan "Kertas: kira-kira sisa n strip (x dari y m terpakai)". Di bawah 15 strip muncul peringatan untuk menyiapkan gulungan baru. Hitungan ini **perkiraan**.
+Dialog **Atur kertas** (disimpan bersama dengan **Simpan**):
+
+| Isian | Bawaan | Fungsi |
+|---|---|---|
+| **Sisa strip di rol ini** | perkiraan saat ini | Ketik hasil hitungan Anda; penghitung lanjut dari angka ini (tercatat di catatan). |
+| **Stok rol cadangan** | 0 | Jumlah rol penuh yang Anda bawa. **Gulungan baru** mengambil satu. Dengan 1 atau 0 rol cadangan **dan** kertas hampir habis, dasbor dan layar kesiapan memberi peringatan. |
+| **Ukuran rol**: **Meter** / **Strip per rol** | Meter, 30 m | Meter = panjang rol yang tertulis di kotak. Strip per rol = berapa strip yang dihasilkan satu rol terakhir kali (mis. 120); perkiraan lalu mengikuti angka itu. |
+| **Batas peringatan kertas** | 15 strip | Di bawah jumlah strip ini dasbor memberi peringatan. 0 = tidak pernah. |
+
+Layar menampilkan "Kertas: kira-kira sisa n strip (x dari y m terpakai)" (atau "(rol berisi n strip)") dan "Rol cadangan: n". Hitungan ini **perkiraan**. Pengguna 1.0.0 tetap memakai nilai 30 m / 15 mm mereka.
+
+### Batas cetak per sesi (di layar Printer) — per perangkat (1.1.0)
+
+| Opsi | Bawaan | Fungsi |
+|---|---|---|
+| **Maks cetak tambahan per sesi** | 3 | Cetakan berbayar atau voucher di luar paket. Kalau tercapai, tamu melihat "Batas cetak tambahan untuk sesi ini sudah tercapai." 0 = tanpa batas. |
+| **Maks cetak ulang staf per sesi** | 2 | Cetakan gratis oleh staf untuk satu sesi (cetak ulang di menu cepat, Media acara → Cetak). Kalau tercapai: "Batas cetak ulang staf untuk sesi ini sudah tercapai". 0 = tanpa batas. Cetak ulang staf tidak mengurangi jatah cetak tamu. |
 
 ## Wi-Fi & unduhan (ubin "Wi-Fi & Download", tab "Berbagi & Wi-Fi") — per perangkat
 
@@ -344,6 +378,7 @@ Setiap kode menampilkan jenisnya, masa berlaku dan "sisa n dari m".
 | **Ekspor diagnostik** | Zip berisi log dan info perangkat (tanpa rahasia) untuk dukungan. |
 | **Kosongkan antrean cetak** | Membatalkan semua cetakan yang menunggu. |
 | **Reset data aplikasi** | Menghapus semuanya kecuali ID perangkat (PIN, dua konfirmasi). Lihat [Backup and Reset](05%20Features/Backup%20and%20Reset.md). |
+| **Update aplikasi** (1.1.0) | Versi sekarang, **Terakhir dicek**, status (Sudah versi terbaru / Update x.y.z tersedia + yang baru / Mengunduh… / Siap dipasang / masalah), **Cek update** dan **Update sekarang**. Sakelar **Cek update otomatis** dan **Download otomatis kalau ada update** (keduanya aktif). Lihat *Memperbarui Snapsi* di bawah. |
 
 Baris dukungan masih placeholder: "Tautan syarat dan kebijakan privasi akan ditambahkan di sini."
 
@@ -383,7 +418,16 @@ QRIS statis tidak bisa diperiksa otomatis. Selalu periksa sebelum mengonfirmasi.
 
 ### Cetak ulang
 
-Menu cepat → **Cetak ulang strip terakhir** (strip terbaru). Untuk strip lama: dasbor → **Media acara** → buka sesi → **Cetak**.
+Menu cepat → **Cetak ulang strip terakhir** (strip terbaru). Untuk strip lama: dasbor → **Media acara** → buka sesi → **Cetak**. Setiap sesi boleh dicetak ulang staf sebanyak **Maks cetak ulang staf per sesi** (bawaan 2, layar Printer).
+
+### Memperbarui Snapsi (1.1.0)
+
+1. Sebelum atau sesudah acara (jangan di tengah acara): saat dasbor menampilkan **Update x.y.z tersedia**, ketuk **Update** (atau Pengaturan → Tentang → **Cek update**). Tablet perlu internet untuk ini; di luar itu Wi-Fi booth tanpa internet tidak masalah.
+2. Baca yang baru, ketuk **Update sekarang**, masukkan PIN, lalu konfirmasi.
+3. **Hanya pertama kali di tablet:** Snapsi menjelaskan bahwa Android perlu mengizinkannya memasang update. Ketuk **Buka pengaturan**, nyalakan **Izinkan dari sumber ini**, tekan Kembali. Update berlanjut.
+4. Android mungkin bertanya "Update aplikasi ini?" → **Update**. Snapsi tertutup sebentar lalu terbuka lagi (atau ketuk notifikasi "Snapsi diperbarui ke x.y.z"). Acara, foto, layout, catatan, dan pengaturan tetap ada.
+
+Update ditolak kalau sesi tamu atau booth sedang berjalan, mode kios (sematkan layar) aktif, baterai di bawah 30 % tanpa charger, atau masih ada cetakan menunggu — aplikasi memberi tahu alasannya. Update juga menolak file yang bukan update Snapsi asli (ukuran, checksum, atau tanda tangan salah). Kalau pemasangan gagal, **Coba lagi** mencoba lagi tanpa mengunduh ulang.
 
 ### Istirahat
 
@@ -391,7 +435,8 @@ Menu cepat → **Istirahat sebentar**. Tamu melihat "istirahat sebentar ya!". Ke
 
 ### Mengganti rol kertas
 
-- Terencana: menu cepat → **Ganti rol kertas**, atau Printer → **Gulungan baru**.
+- Terencana: menu cepat → **Ganti rol kertas**, atau Printer → **Gulungan baru** (mengambil satu rol dari **Stok rol cadangan**).
+- Menghitung kertas sendiri? Dasbor → ketuk **Sisa kertas** → **Atur kertas** → ketik **Sisa strip di rol ini**.
 - Saat penghitung mencapai 0, cetakan berikutnya berhenti dan layar cetak menanyakan staf "Ganti rol kertas?" (setelah PIN): **Rol baru dipasang** (penghitung direset, cetak lanjut), **Cetak saja** (tetap cetak, penghitung hanya perkiraan) atau **Batalkan cetak**.
 - Jika printer sendiri melaporkan "Kertas printer habis", pasang gulungan baru; cetakan lanjut sendiri (aplikasi memeriksa setiap 5 detik). Ketuk Gulungan baru agar penghitung benar.
 

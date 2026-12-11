@@ -77,6 +77,10 @@ class EventBundleIO(private val db: AppDatabase, private val files: AppFiles, pr
                 val f = File(files.assets, "${a.sha256}.${a.ext}")
                 if (f.isFile) { zip.putNextEntry(ZipEntry("assets/${a.sha256}.${a.ext}")); f.inputStream().use { it.copyTo(zip) }; zip.closeEntry() }
             }
+            // 1.1.0: the idle image travels with the event (video/music stay in backups: they can be large).
+            cfg.idle.imageFile?.let { name -> File(files.eventFiles(eventId), name) }?.takeIf { it.isFile }?.let { f ->
+                zip.putNextEntry(ZipEntry("eventfiles/${f.name}")); f.inputStream().use { it.copyTo(zip) }; zip.closeEntry()
+            }
             for (l in layouts) {
                 val dir = File(l.folder)
                 dir.walkTopDown().filter { it.isFile }.forEach { f ->
@@ -179,6 +183,10 @@ class EventBundleIO(private val db: AppDatabase, private val files: AppFiles, pr
                 val l = r.layout!!
                 LayoutEntity(l.id, l.name, target.absolutePath, l.canvas.width, l.canvas.height, l.canvas.dpi, l.shotCount,
                     File(target, "thumbnail.png").absolutePath, l.print.media, false, now, r.warnings.joinToString("\n"))
+            }
+            // 1.1.0: staff files shipped with the bundle (the idle image).
+            File(peek.dir, "eventfiles").listFiles()?.filter { it.isFile }?.forEach { f ->
+                f.copyTo(File(files.eventFiles(eventId), f.name), overwrite = true)
             }
             val recFile = File(peek.dir, "records/records.json")
             val rec = if (m.includesRecords && recFile.isFile && !asCopy) runCatching { json.decodeFromString(Records.serializer(), recFile.readText()) }.getOrNull() else null

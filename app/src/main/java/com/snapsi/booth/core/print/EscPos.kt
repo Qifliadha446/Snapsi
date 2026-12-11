@@ -17,6 +17,27 @@ object EscPos {
     /** GS V 66 0 — feed to the cutter and partial cut. */
     val PARTIAL_CUT = byteArrayOf(0x1D, 0x56, 66, 0)
 
+    /** ESC 7 n1 n2 n3 — heating dots / time / interval (1.1.0, optional; printers that don't know it ignore it). */
+    fun heat(dots: Int, time: Int, interval: Int): ByteArray =
+        byteArrayOf(0x1B, 0x37, dots.coerceIn(0, 255).toByte(), time.coerceIn(0, 255).toByte(), interval.coerceIn(0, 255).toByte())
+
+    /** ESC J n — print and feed n dot rows (8 rows ≈ 1 mm at 203 dpi). */
+    fun feedDots(dots: Int): ByteArray = byteArrayOf(0x1B, 0x4A, dots.coerceIn(0, 255).toByte())
+
+    /** Staff "Dorong kertas" (1.1.0): about 3 cm of blank paper. */
+    const val PUSH_FEED_MM = 30
+
+    /** Bytes for "Dorong kertas": init then [mm] of feed in ESC J steps of at most 255 dots. */
+    fun pushFeed(mm: Int = PUSH_FEED_MM, dotsPerMm: Int = 8): ByteArray {
+        var dots = (mm.coerceIn(1, 200) * dotsPerMm)
+        var out = INIT
+        while (dots > 0) { val n = minOf(255, dots); out += feedDots(n); dots -= n }
+        return out
+    }
+
+    /** Bytes for "Potong" (1.1.0): init, then feed to the cutter and partial cut. */
+    fun cutOnly(): ByteArray = INIT + PARTIAL_CUT
+
     /** ESC d n — print and feed n lines. */
     fun feed(lines: Int): ByteArray = byteArrayOf(0x1B, 0x64, lines.coerceIn(0, 255).toByte())
 
@@ -52,7 +73,8 @@ object EscPos {
     fun job(packed: ByteArray, rowBytes: Int, tuning: ThermalTuning, cut: Boolean): List<Segment> {
         val t = tuning.sanitised()
         val segs = ArrayList<Segment>()
-        segs += Segment(INIT + LINE_SPACING_0, 0)
+        val (hDots, hTime, hInterval) = t.heatParams()
+        segs += Segment(INIT + LINE_SPACING_0 + if (t.sendHeat) heat(hDots, hTime, hInterval) else ByteArray(0), 0)
         for (band in bands(packed, rowBytes, t.bandRows)) {
             var off = 0
             while (off < band.size) {

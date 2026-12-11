@@ -559,3 +559,90 @@ V1 changes where some older steps start: staff screens open from the **staff das
    - Expected: all files are written and open; nothing crashes.
 6. ★ Back up the folder `C:\Users\<user>\SnapsiKeys\` to two places (e.g. a USB stick and a password manager or encrypted cloud).
    - Expected: both copies exist. Without this folder no update of Snapsi can ever be installed over 1.0.0.
+
+# Snapsi 1.1.0 — in-app updater and paper/printer settings
+
+★ = must pass before publishing. Use the booth **Tab** for the U1 tests: install the signed `Snapsi-1.1.0.apk` first
+(over 1.0.0 with `adb install -r`, data kept). To test an update you need a newer build: bump to 1.1.1 / versionCode 3,
+run `tools\make-release.ps1`, and publish it as a normal (not draft, not pre-release) GitHub release — or keep the
+repo private until you are ready and expect "Info update tidak ditemukan" (U1.3).
+
+## Release 1.1.0 — U1 In-app updater
+
+1. ★ After installing 1.1.0 over 1.0.0: Settings → About.
+   - Expected: "Update aplikasi" section shows "Versi sekarang: 1.1.0 (2)"; events, photos, layouts, records, PIN and printer settings from 1.0.0 are all still there; paper counter still uses 30 m / 15 mm.
+2. ★ **1.1.0 → 1.1.1 on the Tab** (1.1.1 published on GitHub, tablet online, booth stopped, kiosk off, battery ≥ 30 % or charging). Open the dashboard.
+   - Expected: within a minute the banner "Update 1.1.1 tersedia" appears (automatic check + automatic download on). Tap **Update** → About shows "Update 1.1.1 siap dipasang" and the notes in the app language.
+   - Tap **Update sekarang** → PIN → confirm. First time: the "Izinkan Snapsi memasang update" explanation → **Buka pengaturan** → turn on *Allow from this source* → Back → install continues by itself.
+   - Expected: Android may show its own "Update?" screen (tap Update); Snapsi closes and comes back (or a notification "Snapsi diperbarui ke 1.1.1" opens it). The dashboard shows "Snapsi sudah diperbarui ke 1.1.1" with the notes once. About shows 1.1.1 (3). Records → audit has `app version 1.1.0 → 1.1.1, updated via in-app updater`. All data is still there.
+3. ★ **No internet:** booth Wi-Fi without internet (or airplane mode + Wi-Fi to the booth router). Open the dashboard and restart the app.
+   - Expected: nothing is shown, nothing hangs. About → **Cek update** → "Tidak ada koneksi internet…". With the repo still private: "Info update tidak ditemukan di GitHub…".
+4. ★ **Wrong signature refused:** build a debug APK with versionCode 3 (`gradlew assembleDebug` after bumping), compute its SHA-256 and size, put it in a test release with a matching `update.json` (e.g. on a fork, or temporarily on the real repo as v1.1.1 and delete it afterwards). Cek update → Update sekarang.
+   - Expected: "File update ditandatangani dengan kunci yang berbeda… Update ditolak demi keamanan." Nothing is installed.
+   - Also: edit `update.json` so `sha256` is wrong → "Checksum SHA-256 file update tidak cocok. Update ditolak."; wrong `size` → "Ukuran file update tidak cocok."
+5. ★ **Blocked during kiosk:** start the booth (screen pinned), open the dashboard from the quick menu, About → **Update sekarang** → PIN.
+   - Expected: "Belum bisa update sekarang" listing "Mode kios (sematkan layar) masih aktif…" (and "Booth sedang berjalan" while the booth is locked). Also try with battery < 30 % unplugged and with a print in the queue: each gives its own reason.
+6. Turn off **Cek update otomatis**, restart the app and open the dashboard.
+   - Expected: no automatic check ("Terakhir dicek" doesn't change). **Cek update** still works.
+7. Turn off **Download otomatis kalau ada update** with an update published → Cek update.
+   - Expected: "Update x tersedia"; **Update sekarang** → PIN → "Mengunduh… n %" → then the install continues.
+8. Cancel Android's "Update?" screen during an install.
+   - Expected: "Pemasangan dibatalkan." with **Coba lagi**; the APK is kept and Coba lagi offers the install again without downloading.
+9. Guest screens (idle, layout, camera, QR, play again) while an update is available.
+   - Expected: no update banner or message anywhere on guest screens.
+
+## Release 1.1.0 — U2 Paper and printer settings
+
+1. ★ **Atur kertas from the dashboard:** tap the "Sisa kertas" card.
+   - Expected: dialog "Atur kertas". Type **Sisa strip di rol ini** = 40, **Stok rol cadangan** = 2 → Simpan. The card shows ≈ 40 strips and "Rol cadangan: 2"; Records audit has the paper rows. Printer → Paper roll shows the same.
+2. ★ **Strips per roll:** Atur kertas → Ukuran rol **Strip per rol** = 120 → Simpan; then type Sisa strip = 120.
+   - Expected: estimate "kira-kira sisa 120 strip (rol berisi 120 strip)"; each printed strip lowers it by 1. Switching back to **Meter** shows the 30 m figure again.
+3. ★ **Spare rolls:** Stok rol cadangan = 1, Sisa strip = 10 (below the warning level 15).
+   - Expected: dashboard paper card red, "Rol cadangan tinggal 1 dan kertas hampir habis…", readiness screen "Perhatian: Rol cadangan menipis…" (not a red check). Quick menu → Ganti rol / Printer → **Gulungan baru** → spare stock becomes 0 (never below 0).
+4. **Warning level:** Batas peringatan kertas = 30 with 25 strips left.
+   - Expected: low-paper warning shows; set it to 0 → no warning.
+5. ★ **Presets:** Printer → Preset printer: tap **80 mm pelan (printer murah/lama)**.
+   - Expected: Advanced sending shows chunk 512, pause 40 ms, band pause 100 ms; paper 80 mm; a test print still prints fully. **80 mm standar** → 1024 / 20 / 50. **58 mm** → paper 58 mm, cutter off. Change any value → chip **Kustom**.
+6. ★ **Own preset:** set your printer's working values → **Simpan pengaturan sekarang sebagai preset** → name it (e.g. the printer model).
+   - Expected: chip with that name; after restarting the app it is still there; a 6th preset is refused ("Sudah ada 5 preset"); **Hapus preset** removes it.
+7. **Kepekatan cetak:** test print at −3, 0 and +3.
+   - Expected: −3 visibly lighter, +3 visibly darker. Switch **Kirim pengaturan panas ke printer** on → test print: darker or unchanged depending on the printer (many ignore it); nothing garbled. Note the result per printer model.
+8. ★ **Printer link held for the event:** with the printer on, tap **mulai booth**.
+   - Expected: the guest screen opens at once (no wait for the printer); the printer connects in the background (diagnostics log "Booth start: printer link open"). Open the dashboard via the corner + PIN, exit kiosk, go back: the link stays connected (the first guest print starts without a connect delay). Printer off before mulai booth → the booth still starts, dashboard and quick menu show "Printer tidak tersambung…"; switch the printer on and print: the job reconnects by itself. **Selesai acara** (or **Putuskan**) closes the link.
+9. **Quick buttons:** Printer → **Dorong kertas** feeds about 3 cm; **Potong** cuts (disabled when the cutter is off). Both are disabled during a test print or a guest print.
+10. ★ **Print limits:** event with paid extra copies. Set **Maks cetak tambahan per sesi** = 1.
+    - Expected: a guest can buy/print 1 extra copy; after that the print button shows the limit and "Batas cetak tambahan untuk sesi ini sudah tercapai." Set 0 → no limit again.
+11. ★ **Staff reprint limit:** **Maks cetak ulang staf per sesi** = 2. Quick menu → Cetak ulang strip terakhir three times.
+    - Expected: the first two print; the third says "Batas cetak ulang staf untuk sesi ini sudah tercapai (maks 2)." The same limit applies to Media acara → print.
+
+## Release 1.1.0 — U3 Siapkan acara (guided event setup)
+
+1. ★ **New event opens the guide:** Dashboard → Acara baru.
+   - Expected: no name dialog; "Siapkan acara" opens with **Mulai baru** / **Salin dari acara sebelumnya**. Same from Events → Acara baru. Duplikat opens the guide on the copy (step 1, values of the original kept).
+2. ★ **Start fresh, step 1:** Mulai baru → step "langkah 1 dari 10 · Nama acara · wajib".
+   - Expected: the editor is already open with "Snapsi x " filled in, a date picker and Lokasi (optional). With only "Snapsi x" the red text shows and **Pakai ini** is disabled. Type "Snapsi x Ayu & Bima" → Selesai → **Pakai ini** → step 2 opens at once (one tap confirms and goes on). There is no bottom **Lanjut** on a step that is not confirmed yet; Kembali stays.
+3. ★ **Template & frame:** step 2 with no layout chosen.
+   - Expected: red "Pilih minimal 1 layout untuk tamu."; the Layouts editor is inline. Choose 2 layouts → **Selesai** → the card shows "2 layout dipilih" and large previews with the name under each (2 per row on the tablet, swipe sideways on a phone) → **Pakai ini**. **Impor frame** opens the frame editor (slots + Deteksi area transparan); back returns to the guide.
+4. **Optional step:** step 3 Teks di strip → **Lewati**.
+   - Expected: step 4 opens; Ringkasan shows step 3 green "dilewati". Go back to a confirmed step (Kembali): the card shows "✓ Sudah dipakai untuk acara ini" + **Ubah**, and the bottom bar only **Lanjut** (no Lewati).
+5. ★ **Packages, paid or free:** step 4 → chip **Gratis** → Pakai ini.
+   - Expected: step 5 Pembayaran is optional ("Gratis — tanpa langkah pembayaran") and can be skipped. Back to step 4 → **Berbayar (QRIS)** → Pakai ini → step 5 is now **wajib**.
+6. ★ **QRIS:** step 5 on a tablet with no QRIS.
+   - Expected: red text, Pakai ini disabled, editor open. Import the QRIS → Selesai → "QRIS: <merchant> (<city>)" → **Tes tampilan QR** shows the guest payment screen with the QR; back closes it. Vouchers switch + **Buka lembar voucher** opens Settings → Pembayaran.
+7. ★ **Idle image:** step 6 → Ubah → mode **Gambar** → Pilih gambar (a JPG) → **Tampilkan utuh**, then **Penuhi layar**.
+   - Expected: preview in the card; on mulai booth the image fills the idle screen (or shows whole with bars) under "sentuh layar untuk mulai". A GIF/WebP file is refused. Export the event and import it on another tablet: the image comes along.
+8. **Steps 7–9:** Suara, Survei & persetujuan, Alur tamu show the current values (voice, shutter, music; consent, questions; review, retake, GIF/boomerang, QR and play-again seconds, print limits). Ubah opens the usual editors.
+9. ★ **Resume:** leave the guide at step 5 (back arrow to the dashboard).
+   - Expected: dashboard card "Setup acara 4/10", red, "Masih wajib: Pembayaran" (paid event without QRIS). **Lanjutkan setup** opens step 5 directly. Kill and reopen the app: same.
+10. ★ **Ringkasan:** finish all steps.
+    - Expected: list with green ✓ selesai / green dilewati / grey "opsional" (optional step never opened) / red "belum" (required only); tap a row → that step. **Simpan & cek kesiapan** opens Cek kesiapan; the dashboard card turns green ("Semua langkah wajib sudah selesai").
+11. ★ **Copy from an earlier event:** an event with sessions, prints, payments and vouchers. New event → **Salin dari acara sebelumnya** → pick it.
+    - Expected: layouts, frame, strip text, packages, payment mode, idle (incl. video/image), sound, survey and guest flow copied; the guide starts at step 1 with every step to confirm again. Records of the new event: 0 sessions, 0 payments, 0 vouchers, no photos. The old event is unchanged.
+12. ★ **Cek kesiapan groups:** open Cek kesiapan.
+    - Expected: group **Acara** (Nama acara, Layout, Paket atau gratis, QRIS, Layar idle · opsional, Survei & persetujuan · opsional) and group **Perangkat** (the 7 device checks). Only required items are ever red: an optional item that was skipped is green "dilewati", one never opened is grey with "atur". **perbaiki** / **atur** opens the matching guide step. The line "n dari 13 cek perlu diperbaiki" at the top, the dashboard readiness card and the mulai booth dialog show the same number and the same items.
+13. ★ **Paper rule (D165):** Atur kertas → Stok rol cadangan = 0, Sisa strip = 40.
+    - Expected: Sisa kertas stays green (spare rolls never turn it red). Sisa strip = 15 (the warning level) → red "Sisa 15 strip — di bawah batas peringatan (15)" on Cek kesiapan and the dashboard card, plus the soft line "Kertas hampir habis dan tidak ada rol cadangan."; perbaiki opens Atur kertas. Spare 1 → the soft line "Rol cadangan menipis (sisa 1)…". Strips 16 → green, no soft line. Strips 0 → red, perbaiki opens the roll-empty dialog.
+14. ★ **mulai booth with a required item missing:** paid event without QRIS → mulai booth.
+    - Expected: dialog "Belum lengkap" listing QRIS. **Lengkapi** (default) opens step 5. Again → **Tetap mulai** → "Yakin tetap mulai?" → **Batal** stays; **Ya, tetap mulai** starts the booth.
+15. **Optional items never block:** required items green, idle/survey not done → mulai booth starts without a dialog.
+16. **Events from before 1.1.0:** after updating from 1.0/1.1.0, an existing event with a name and layouts shows "Setup acara 10/10" (green) and no red Acara rows except a missing QRIS on a paid event.

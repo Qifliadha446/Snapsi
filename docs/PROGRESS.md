@@ -284,3 +284,39 @@ Brief: phone polish (tablet portrait stays primary), splash fix, layout-selectio
 - Run `gradlew lintDebug` (target: 0 errors).
 - Smoke-test the release APK on the real booth tablet and printer.
 - Keystore: `C:\Users\<user>\SnapsiKeys\` — back it up (see docs/RELEASE.md).
+
+## Snapsi 1.1.0 — in-app updater + paper/printer settings — code done (device tests pending)
+Branch `feature/1.1-updater-printer`. Decisions D150–D161. versionCode 2, versionName 1.1.0.
+
+| Part | Status |
+|---|---|
+| A In-app updater (`update/`: `UpdateRules` pure + tested, `UpdateManager`, `UpdateInstallReceiver`, `UpdatedReceiver`) | Done — GitHub `update.json` feed, 6-hour automatic checks (silent without internet), auto download to `cacheDir/updates`, size/SHA-256/package/version/signing-certificate checks, PackageInstaller session, install rules (guest session, booth, kiosk, battery, prints), staff PIN, one-time "Install unknown apps" step, after-update cleanup + audit + notification + dashboard snackbar. UI: Settings → About "Update aplikasi", dashboard banner. R8 keeps `UpdateInfo`/`PrinterPreset`. |
+| B Paper and printer | Done — "Atur kertas" dialog (dashboard paper card + Printer → Paper roll): strips left, spare rolls, metres or strips per roll, warning level; presets (3 built-in + 5 own); "Kepekatan cetak" slider + optional ESC 7 heat; printer link opened at "mulai booth" and held until the event ends (auto-reconnect removed, D158); quick "Dorong kertas" / "Potong"; per-session limits for extra prints and staff reprints; readiness soft warning (spare rolls). |
+| C Release tooling and docs | Done — `tools/make-release.ps1`, docs/RELEASE.md (publishing updates), TEST-CHECKLIST "Snapsi 1.1.0" (U1, U2), staff guides EN + ID. |
+| Checks | `testDebugUnitTest` 394 tests, 0 failures (25 new in `core/V11Test`); `assembleDebug` OK; R8 (`minifyReleaseWithR8`) OK; lint see below. |
+
+### Follow-ups
+- Run TEST-CHECKLIST U1/U2 on the booth Tab with the real printer, especially 1.1.0 → 1.1.1 and the wrong-signature refusal.
+- The repository must be public before the app can see `update.json` (private repo = 404 → "Info update tidak ditemukan").
+- Note which printers accept ESC 7 heat settings, and save each printer's working values as a preset.
+
+## Snapsi 1.1.0 — "Siapkan acara" guided event setup — code done (device tests pending)
+Branch `feature/1.1-updater-printer`. Decisions D162–D167. TEST-CHECKLIST U3.
+
+| Part | Status |
+|---|---|
+| Guide (`core/setup/EventSetup` pure + tested, `ui/setup/SetupScreen` + stateless `SetupContent`) | Done — 10 steps, Pakai ini / Ubah (existing editors inline) / Lewati, saved per step, resume at the first unfinished step. Opens on Acara baru, Duplikat, the dashboard card "Setup acara n/10", Settings → Acara and red rows in Cek kesiapan. Start fresh or copy from an earlier event (`data/repo/EventCopy`, no records). |
+| Cek kesiapan + mulai booth | Done — groups Acara / Perangkat, perbaiki → guide step; paper needs strips above the warning level and a spare roll; start dialog with Lengkapi (default) / Tetap mulai + second confirmation; optional items never block. |
+| Idle image mode | Done — "Gambar" (JPG/PNG, fill or fit) copied into the event's files; travels with export and backup. Also "Logo". |
+| Checks | `testDebugUnitTest` 440 tests, 0 failures (14 new in `core/SetupGuideTest`, 1 in `data/EventCopyTest`; design check 200 shots incl. s05 guide steps 1, 2, 4, summary and the grouped s02 readiness); `assembleDebug` OK. |
+
+### Follow-ups
+- Run TEST-CHECKLIST U3 on the booth tablet (frame import from inside the guide, QR test, idle image on the real screen).
+- Build note: a VS Code Java (25.0.5.1, no `jlink`) is now auto-detected by Gradle and breaks the build; run Gradle with `--no-daemon -Dorg.gradle.java.installations.auto-detect=false -Dorg.gradle.java.installations.paths=<Android Studio jbr>` or stop the VS Code Gradle daemon.
+
+### Review fixes (design check)
+- Narrow phones / large text: guide buttons stack full width, setup card and summary labels move under the text (D169).
+- One colour rule and one shared count for the summary, Cek kesiapan, the dashboard readiness card and the mulai booth dialog; only required items are red (D168).
+- "Pakai ini" confirms and goes on; "Lanjut" only on confirmed steps (D169). Step 2 shows large layout previews with names.
+- Paper: red only at or below the warning level; spare rolls only a soft warning (D165 replaced).
+- Checks: `testDebugUnitTest` 0 failures (design check incl. new s05e confirmed step), `assembleDebug` OK.

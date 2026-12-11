@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -125,5 +126,17 @@ fun StripTextSection(e: Event, layouts: List<LayoutEntity>) {
                 Image(it, null, Modifier.widthIn(max = 360.dp).fillMaxWidth().heightIn(max = 640.dp).background(BoothTheme.colors.qrBackground), contentScale = ContentScale.Fit)
             }
         }
+    }
+}
+
+/** 1.1.0 "Siapkan acara" step 3: the strip texts with their live preview, on their own. */
+@Composable
+fun StripTextTab(eventId: String) {
+    val container = appContainer()
+    val event by remember(eventId) { container.events.observe(eventId) }.collectAsState(initial = null)
+    val installed by container.layouts.all.collectAsState(initial = emptyList())
+    val e = event ?: return
+    com.snapsi.booth.ui.components.FormColumn {
+        StripTextSection(e, e.config.layouts.layoutIds.mapNotNull { id -> installed.firstOrNull { it.id == id } })
     }
 }

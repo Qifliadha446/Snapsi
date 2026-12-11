@@ -12,7 +12,12 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.snapsi.booth.core.pin.PinAttemptPolicy
+import com.snapsi.booth.core.print.PaperRoll
+import com.snapsi.booth.core.print.PrintLimits
+import com.snapsi.booth.core.print.PrinterPreset
 import com.snapsi.booth.core.print.PrinterSlot
+import com.snapsi.booth.core.print.RollSizeUnit
+import kotlinx.serialization.builtins.ListSerializer
 import com.snapsi.booth.core.qr.WifiSecurity
 import com.snapsi.booth.data.files.AppLog
 import kotlinx.coroutines.flow.Flow
@@ -64,9 +69,35 @@ data class DeviceState(
     val paperRollStartedAt: Long = 0L,
     /** V1 readiness: when the last successful test print ran (0 = never). */
     val lastTestPrintAt: Long = 0L,
+    /** 1.1.0 paper: roll size in metres (Round D1) or strips per roll; warning level; spare rolls in stock. */
+    val paperUnit: RollSizeUnit = RollSizeUnit.METERS,
+    val stripsPerRoll: Int = PaperRoll.DEFAULT_STRIPS_PER_ROLL,
+    val paperLowStrips: Int = PaperRoll.LOW_STRIPS,
+    val spareRolls: Int = 0,
+    /** 1.1.0 printer: staff presets (max 5). */
+    val printerPresets: List<PrinterPreset> = emptyList(),
+    /** 1.1.0 print limits per session (0 = no limit). */
+    val maxExtraPrints: Int = PrintLimits.DEFAULT_MAX_EXTRA,
+    val maxStaffReprints: Int = PrintLimits.DEFAULT_MAX_STAFF_REPRINTS,
+    /** 1.1.0 in-app updater. */
+    val updateAutoCheck: Boolean = true,
+    val updateAutoDownload: Boolean = true,
+    val updateLastCheckAt: Long = 0L,
+    val updateUnknownSourcesExplained: Boolean = false,
+    /** Written just before installing, read by the package-replaced receiver. */
+    val updatePrevVersionName: String? = null,
+    val updateTargetVersionName: String? = null,
+    val updateNotesEn: String = "",
+    val updateNotesId: String = "",
+    /** Set by the receiver after an update: the dashboard shows "Snapsi sudah diperbarui ke …" once. */
+    val updateDoneVersionName: String? = null,
 ) {
-    val stripsLeft: Int get() = com.snapsi.booth.core.print.PaperRoll.stripsLeft(paperRollM, paperUsedMm, lastStripMm, paperFeedMm)
-    val paperLow: Boolean get() = com.snapsi.booth.core.print.PaperRoll.isLow(stripsLeft)
+    val perStripMm: Int get() = PaperRoll.perStripMm(lastStripMm, paperFeedMm)
+    val paperCapacityMm: Long get() = PaperRoll.capacityMm(paperUnit, paperRollM, stripsPerRoll, perStripMm)
+    val stripsLeft: Int get() = PaperRoll.stripsLeft(paperCapacityMm, paperUsedMm, perStripMm)
+    val paperLow: Boolean get() = PaperRoll.isLow(stripsLeft, paperLowStrips)
+    /** Spare rolls ≤ 1 while the paper is low. */
+    val spareLow: Boolean get() = PaperRoll.spareWarning(spareRolls, paperLow)
     val hasPin: Boolean get() = pinHash != null
 }
 
@@ -103,7 +134,24 @@ class DeviceSettings(private val context: Context) {
         val lastStripMm = intPreferencesKey("lastStripMm")
         val paperRollStartedAt = longPreferencesKey("paperRollStartedAt")
         val lastTestPrintAt = longPreferencesKey("lastTestPrintAt")
+        val paperUnit = stringPreferencesKey("paperUnit")
+        val stripsPerRoll = intPreferencesKey("stripsPerRoll")
+        val paperLowStrips = intPreferencesKey("paperLowStrips")
+        val spareRolls = intPreferencesKey("spareRolls")
+        val printerPresets = stringPreferencesKey("printerPresets")
+        val maxExtraPrints = intPreferencesKey("maxExtraPrints")
+        val maxStaffReprints = intPreferencesKey("maxStaffReprints")
+        val updateAutoCheck = booleanPreferencesKey("updateAutoCheck")
+        val updateAutoDownload = booleanPreferencesKey("updateAutoDownload")
+        val updateLastCheckAt = longPreferencesKey("updateLastCheckAt")
+        val updateUnknownSourcesExplained = booleanPreferencesKey("updateUnknownSourcesExplained")
+        val updatePrevVersionName = stringPreferencesKey("updatePrevVersionName")
+        val updateTargetVersionName = stringPreferencesKey("updateTargetVersionName")
+        val updateNotesEn = stringPreferencesKey("updateNotesEn")
+        val updateNotesId = stringPreferencesKey("updateNotesId")
+        val updateDoneVersionName = stringPreferencesKey("updateDoneVersionName")
     }
+    private val presetsSer = ListSerializer(PrinterPreset.serializer())
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
     private val store get() = context.deviceStore
@@ -145,6 +193,22 @@ class DeviceSettings(private val context: Context) {
         lastStripMm = this[K.lastStripMm] ?: 0,
         paperRollStartedAt = this[K.paperRollStartedAt] ?: 0L,
         lastTestPrintAt = this[K.lastTestPrintAt] ?: 0L,
+        paperUnit = this[K.paperUnit]?.let { v -> RollSizeUnit.entries.firstOrNull { it.name == v } } ?: RollSizeUnit.METERS,
+        stripsPerRoll = this[K.stripsPerRoll] ?: PaperRoll.DEFAULT_STRIPS_PER_ROLL,
+        paperLowStrips = this[K.paperLowStrips] ?: PaperRoll.LOW_STRIPS,
+        spareRolls = this[K.spareRolls] ?: 0,
+        printerPresets = this[K.printerPresets]?.let { runCatching { json.decodeFromString(presetsSer, it) }.getOrNull() } ?: emptyList(),
+        maxExtraPrints = this[K.maxExtraPrints] ?: PrintLimits.DEFAULT_MAX_EXTRA,
+        maxStaffReprints = this[K.maxStaffReprints] ?: PrintLimits.DEFAULT_MAX_STAFF_REPRINTS,
+        updateAutoCheck = this[K.updateAutoCheck] ?: true,
+        updateAutoDownload = this[K.updateAutoDownload] ?: true,
+        updateLastCheckAt = this[K.updateLastCheckAt] ?: 0L,
+        updateUnknownSourcesExplained = this[K.updateUnknownSourcesExplained] ?: false,
+        updatePrevVersionName = this[K.updatePrevVersionName],
+        updateTargetVersionName = this[K.updateTargetVersionName],
+        updateNotesEn = this[K.updateNotesEn] ?: "",
+        updateNotesId = this[K.updateNotesId] ?: "",
+        updateDoneVersionName = this[K.updateDoneVersionName],
     )
 
     /** Creates the device id on first run (F36: UUID v4, kept across resets) and the default name. */
@@ -183,10 +247,60 @@ class DeviceSettings(private val context: Context) {
 
     suspend fun setLastTestPrint(at: Long) = store.edit { it[K.lastTestPrintAt] = at }
 
-    /** "New roll": the counter starts again from zero. */
+    /** "New roll": the counter starts again from zero and one spare roll is taken from the stock (1.1.0). */
     suspend fun newPaperRoll(at: Long) = store.edit {
         it[K.paperUsedMm] = 0L
         it[K.paperRollStartedAt] = at
+        it[K.spareRolls] = PaperRoll.sparesAfterNewRoll(it[K.spareRolls] ?: 0)
+    }
+
+    /** 1.1.0 "Atur kertas": every value at once (the strips-left figure is already converted to [usedMm]). */
+    suspend fun setPaperSetup(unit: RollSizeUnit, rollM: Int, stripsPerRoll: Int, lowStrips: Int, spareRolls: Int, usedMm: Long?) = store.edit {
+        it[K.paperUnit] = unit.name
+        it[K.paperRollM] = rollM.coerceIn(1, 500)
+        it[K.stripsPerRoll] = stripsPerRoll.coerceIn(1, 5000)
+        it[K.paperLowStrips] = lowStrips.coerceIn(0, 500)
+        it[K.spareRolls] = spareRolls.coerceIn(0, 999)
+        if (usedMm != null) it[K.paperUsedMm] = usedMm.coerceAtLeast(0L)
+    }
+
+    suspend fun setPrinterPresets(list: List<PrinterPreset>) = store.edit { it[K.printerPresets] = json.encodeToString(presetsSer, list) }
+    suspend fun setPrintLimits(maxExtra: Int, maxStaff: Int) = store.edit {
+        it[K.maxExtraPrints] = maxExtra.coerceIn(0, 50)
+        it[K.maxStaffReprints] = maxStaff.coerceIn(0, 50)
+    }
+
+    suspend fun setUpdateAutoCheck(on: Boolean) = store.edit { it[K.updateAutoCheck] = on }
+    suspend fun setUpdateAutoDownload(on: Boolean) = store.edit { it[K.updateAutoDownload] = on }
+    suspend fun setUpdateLastCheck(at: Long) = store.edit { it[K.updateLastCheckAt] = at }
+    suspend fun setUnknownSourcesExplained() = store.edit { it[K.updateUnknownSourcesExplained] = true }
+
+    /** Saved right before the installer starts, so the new version knows where it came from. */
+    suspend fun setPendingUpdate(prevVersionName: String, targetVersionName: String, notesEn: String, notesId: String) = store.edit {
+        it[K.updatePrevVersionName] = prevVersionName
+        it[K.updateTargetVersionName] = targetVersionName
+        it[K.updateNotesEn] = notesEn.take(4000)
+        it[K.updateNotesId] = notesId.take(4000)
+    }
+
+    /** The install failed or was cancelled: forget the pending marker. */
+    suspend fun clearPendingUpdate() = store.edit {
+        it.remove(K.updatePrevVersionName)
+        it.remove(K.updateTargetVersionName)
+    }
+
+    /** After the update: the pending marker becomes the one-time "updated" note for the dashboard. */
+    suspend fun completeUpdate(newVersionName: String) = store.edit {
+        it.remove(K.updatePrevVersionName)
+        it.remove(K.updateTargetVersionName)
+        it[K.updateDoneVersionName] = newVersionName
+    }
+
+    /** The dashboard showed the "updated" note: forget it and its notes. */
+    suspend fun clearUpdateDone() = store.edit {
+        it.remove(K.updateDoneVersionName)
+        it.remove(K.updateNotesEn)
+        it.remove(K.updateNotesId)
     }
 
     suspend fun setPin(pinHash: String, recoveryHash: String) = store.edit {

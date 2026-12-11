@@ -50,7 +50,17 @@ class ReadinessChecker(private val context: Context, private val container: AppC
             charging = plugged || status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL,
             now = System.currentTimeMillis(),
             zone = ZoneId.systemDefault(),
+            spareRolls = device.spareRolls,
+            paperLow = device.paperLow,
+            paperWarnAt = device.paperLowStrips,
         )
+    }
+
+    /** 1.1.0 "Acara" group for the active event: its config and facts, or null without an active event. */
+    suspend fun gatherEvent(): Pair<Event, com.snapsi.booth.core.setup.SetupFacts>? {
+        val id = container.settings.current().activeEventId ?: return null
+        val e = container.events.get(id) ?: return null
+        return e to container.setupFacts(e)
     }
 
     /** Asks the booth's own download server for its test page, the way a guest phone would. */

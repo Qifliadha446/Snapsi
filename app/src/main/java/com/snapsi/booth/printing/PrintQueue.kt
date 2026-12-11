@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -36,6 +37,10 @@ data class PrinterStatus(
     val lastErrorAt: Long = 0,
     /** V1: the paper counter reached 0 strips; prints wait until staff fit a new roll or print anyway. */
     val rollEmpty: Boolean = false,
+    /** 1.1.0: a job, test page, feed or cut is being sent right now. */
+    val printing: Boolean = false,
+    /** 1.1.0: "mulai booth" could not open the printer link (staff see "printer not connected"; prints still retry). */
+    val linkFailed: Boolean = false,
 )
 
 /**
@@ -88,6 +93,12 @@ class PrintQueue(
         releaseRollHolds("staff override: print anyway")
     }
 
+    /** 1.1.0 "Atur kertas": staff typed the strips left (> 0); release prints held at 0 without an override. */
+    suspend fun paperRecounted() {
+        rollOverride = false
+        if (_status.value.rollEmpty) releaseRollHolds("paper recounted by staff")
+    }
+
     private suspend fun releaseRollHolds(reason: String) {
         val now = System.currentTimeMillis()
         records.openPrints().filter { it.status == ShareStatus.PENDING && it.lastError == ROLL_EMPTY }.forEach {
@@ -103,14 +114,20 @@ class PrintQueue(
         val slot = settings.current().printer
         if (!slot.isSetUp) return EnqueueResult.NotSetUp
         val p = event.config.print
+        val device = settings.current()
         // Paid extra copies (F42) raise this guest's allowance.
         // Round C: the package bought for the session counts too.
-        val allowance = com.snapsi.booth.core.flow.GuestFlowRules.copyAllowance(
-            p.maxCopiesPerGuest, db.sessions().get(sessionId)?.packagePrints ?: 0, db.payments().paidExtraCopies(sessionId),
-        )
-        val verdict = PrintLimits.check(
-            copies, records.eventSheets(event.id), records.sessionSheets(sessionId),
-            if (bypassGuestLimit) Int.MAX_VALUE else allowance, p.limitPrints, p.maxPrintsPerEvent,
+        val packagePrints = db.sessions().get(sessionId)?.packagePrints ?: 0
+        val base = com.snapsi.booth.core.flow.GuestFlowRules.copyAllowance(p.maxCopiesPerGuest, packagePrints, 0)
+        val allowance = com.snapsi.booth.core.flow.GuestFlowRules.copyAllowance(p.maxCopiesPerGuest, packagePrints, db.payments().paidExtraCopies(sessionId))
+        // 1.1.0: staff prints count against "Maks cetak ulang staf per sesi"; guest prints against "Maks cetak tambahan".
+        val staffSheets = records.staffSheets(sessionId)
+        val guestSheets = (records.sessionSheets(sessionId) - staffSheets).coerceAtLeast(0)
+        val verdict = PrintLimits.checkAll(
+            copies = copies, staff = bypassGuestLimit || actor.startsWith("staff"),
+            eventSheets = records.eventSheets(event.id), guestSheets = guestSheets, staffSheets = staffSheets,
+            baseAllowance = base, guestAllowance = allowance, limitEvent = p.limitPrints, maxPrintsPerEvent = p.maxPrintsPerEvent,
+            maxExtra = device.maxExtraPrints, maxStaff = device.maxStaffReprints,
         )
         if (verdict != PrintLimits.Verdict.ALLOWED) return EnqueueResult.Limit(verdict)
         val r = records.createPrint(event.id, sessionId, compositeId, copies, slot.name, paymentId, actor)
@@ -170,13 +187,19 @@ class PrintQueue(
         return 0
     }
 
-    private suspend fun process(r: ShareRecordEntity) = printLock.withLock {
+    /** Runs [block] holding the printer, with [PrinterStatus.printing] set meanwhile (1.1.0). */
+    private suspend fun <T> locked(block: suspend () -> T): T = printLock.withLock {
+        _status.update { it.copy(printing = true) }
+        try { block() } finally { _status.update { it.copy(printing = false) } }
+    }
+
+    private suspend fun process(r: ShareRecordEntity) = locked {
         val slot = settings.current().printer
         _status.value = _status.value.copy(setUp = slot.isSetUp)
         val now = System.currentTimeMillis()
-        if (!slot.isSetUp) return@withLock hold(r, PrinterError.NOT_SET_UP, 15_000)
-        if (!link.hasPermission()) return@withLock hold(r, PrinterError.NO_PERMISSION, 5_000)
-        if (!link.isEnabled()) return@withLock hold(r, PrinterError.BLUETOOTH_OFF, 5_000)
+        if (!slot.isSetUp) return@locked hold(r, PrinterError.NOT_SET_UP, 15_000)
+        if (!link.hasPermission()) return@locked hold(r, PrinterError.NO_PERMISSION, 5_000)
+        if (!link.isEnabled()) return@locked hold(r, PrinterError.BLUETOOTH_OFF, 5_000)
 
         // V1: counter at 0 strips → ask staff "ganti rol kertas?" before this print (they can override).
         if (PaperRoll.needsNewRoll(settings.current().stripsLeft, rollOverride)) {
@@ -184,10 +207,10 @@ class PrintQueue(
             _status.value = _status.value.copy(rollEmpty = true)
             banner.value = StaffMessage(context.getString(R.string.v1_roll_empty_banner))
             AppLog.i("PrintQueue", "Print ${r.id} held: paper counter at 0")
-            return@withLock
+            return@locked
         }
         val attempts = r.attempts + 1
-        val working = records.transition(r.id, ShareStatus.IN_PROGRESS, "attempt $attempts", "system") { it.copy(attempts = attempts, progress = 0f) } ?: return@withLock
+        val working = records.transition(r.id, ShareStatus.IN_PROGRESS, "attempt $attempts", "system") { it.copy(attempts = attempts, progress = 0f) } ?: return@locked
         try {
             link.ensureConnected(slot.address)
             _status.value = _status.value.copy(connected = true)
@@ -196,7 +219,7 @@ class PrintQueue(
                 _status.value = _status.value.copy(paperOut = true)
                 records.transition(r.id, ShareStatus.PENDING, "paper out", "system") { it.copy(attempts = r.attempts, nextAttemptAt = now + RetryPolicy.PAPER_POLL_MS, lastError = PrinterError.PAPER_OUT.name) }
                 showProblem(PrinterError.PAPER_OUT)
-                return@withLock
+                return@locked
             }
             _status.value = _status.value.copy(paperOut = false, paperNearEnd = before?.nearEnd == true)
             val media = r.mediaIds.split(',').firstOrNull()?.toLongOrNull()?.let { db.media().get(it) }
@@ -211,7 +234,7 @@ class PrintQueue(
             val after = runCatching { link.paperStatus() }.getOrNull()
             if (after?.paperOut == true) { _status.value = _status.value.copy(paperOut = true); showProblem(PrinterError.PAPER_OUT) }
             else if (records.openPrintCount() == 0) clearBanner()
-            _status.value = _status.value.copy(lastError = null, paperNearEnd = after?.nearEnd == true)
+            _status.value = _status.value.copy(lastError = null, paperNearEnd = after?.nearEnd == true, connected = link.isConnected, linkFailed = false)
             AppLog.i("PrintQueue", "Printed ${r.id} (${r.copies} copies)")
         } catch (e: PrinterException) {
             handleError(r, attempts, e.error)
@@ -267,7 +290,7 @@ class PrintQueue(
     }
 
     /** Test print through the same link (not counted, no record; D55). */
-    suspend fun testPrint(eventName: String): Result<Unit> = printLock.withLock {
+    suspend fun testPrint(eventName: String): Result<Unit> = locked {
         val slot = settings.current().printer
         try {
             if (!slot.isSetUp) throw PrinterException(PrinterError.NOT_SET_UP)
@@ -290,19 +313,73 @@ class PrintQueue(
         }
     }
 
+    /** 1.1.0 "Dorong kertas": about 3 cm of blank paper through the same link (counted as paper used). */
+    suspend fun pushPaper(): Result<Unit> = quickCommand(EscPos.pushFeed()).onSuccess {
+        settings.addPaperUsed(EscPos.PUSH_FEED_MM, 0)
+    }
+
+    /** 1.1.0 "Potong": feed to the cutter and cut (only offered when the cutter is on). */
+    suspend fun cutPaper(): Result<Unit> = quickCommand(EscPos.cutOnly())
+
+    private suspend fun quickCommand(bytes: ByteArray): Result<Unit> = locked {
+        val slot = settings.current().printer
+        try {
+            if (!slot.isSetUp) throw PrinterException(PrinterError.NOT_SET_UP)
+            link.ensureConnected(slot.address)
+            link.send(listOf(com.snapsi.booth.core.print.Segment(bytes, 0)), QUICK_BUDGET_MS) {}
+            _status.update { it.copy(connected = true, linkFailed = false) }
+            Result.success(Unit)
+        } catch (e: PrinterException) {
+            _status.update { it.copy(lastError = e.error, connected = link.isConnected) }
+            Result.failure(e)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     /** Connects in the background on event start (F01 warm-up). */
     suspend fun warmUp() {
         val slot = settings.current().printer
         if (!slot.isSetUp || !link.hasPermission() || !link.isEnabled()) return
-        printLock.withLock { runCatching { link.ensureConnected(slot.address) }.onSuccess { _status.value = _status.value.copy(connected = true, setUp = true) } }
+        printLock.withLock {
+            runCatching { link.ensureConnected(slot.address) }
+                .onSuccess { _status.update { it.copy(connected = true, setUp = true, linkFailed = false) } }
+        }
     }
 
-    fun disconnect() = link.close()
+    /**
+     * 1.1.0 (D158): "mulai booth" opens the printer link in the background and it stays open until the event
+     * ends ([disconnect] from closeEvent, deleting the active event, reset, or the manual button). Never blocks
+     * the start: a failure is logged and shown to staff; print jobs still reconnect on demand (1.0 behaviour).
+     */
+    suspend fun openForBooth() {
+        val slot = settings.current().printer
+        if (!slot.isSetUp) return
+        val error = when {
+            !link.hasPermission() -> "no Bluetooth permission"
+            !link.isEnabled() -> "Bluetooth off"
+            else -> printLock.withLock { runCatching { link.ensureConnected(slot.address) }.exceptionOrNull() }?.let { it.message ?: it.javaClass.simpleName }
+        }
+        if (error == null) {
+            _status.update { it.copy(connected = true, setUp = true, linkFailed = false) }
+            AppLog.i("Printer", "Booth start: printer link open")
+        } else {
+            _status.update { it.copy(connected = false, linkFailed = true) }
+            AppLog.w("Printer", "Booth start: printer not connected ($error)")
+        }
+    }
+
+    /** Closes the link (event ended, active event deleted, reset, or staff "Putuskan"). */
+    fun disconnect() {
+        link.close()
+        _status.update { it.copy(connected = false, linkFailed = false) }
+    }
 
     companion object {
         /** lastError marker of a print held by the empty-roll prompt (not a PrinterError). */
         const val ROLL_EMPTY = "ROLL_EMPTY"
         private const val ROLL_HOLD_MS = 30 * 60_000L
+        private const val QUICK_BUDGET_MS = 5_000L
 
         fun messageFor(e: PrinterError): Int = when (e) {
             PrinterError.BLUETOOTH_OFF -> R.string.printer_err_bt_off

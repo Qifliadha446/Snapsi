@@ -10,14 +10,16 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Staff media files per event (Round C/D): the idle video, idle music and a recorded countdown voice. Files are
- * copied into `files/eventfiles/<eventId>/` and checked with MediaMetadataRetriever before they are used.
+ * Staff media files per event (Round C/D): the idle video, idle music and a recorded countdown voice; 1.1.0 adds the
+ * idle image. Files are copied into `files/eventfiles/<eventId>/` and checked (MediaMetadataRetriever, or the image
+ * header for pictures) before they are used. The folder travels with backups; the idle image also with event export.
  */
 class EventFileStore(private val context: Context, private val files: AppFiles) {
-    enum class Kind(val prefix: String, val video: Boolean, val maxBytes: Long) {
+    enum class Kind(val prefix: String, val video: Boolean, val maxBytes: Long, val image: Boolean = false) {
         IDLE_VIDEO("idle", true, 500L * 1024 * 1024),
         IDLE_MUSIC("music", false, 60L * 1024 * 1024),
         COUNTDOWN_VOICE("voice", false, 10L * 1024 * 1024),
+        IDLE_IMAGE("idleimage", false, 40L * 1024 * 1024, image = true),
     }
 
     class ImportException(message: String) : Exception(message)
@@ -28,7 +30,11 @@ class EventFileStore(private val context: Context, private val files: AppFiles) 
     suspend fun import(eventId: String, uri: Uri, kind: Kind): Result<String> = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
         val dir = files.eventFiles(eventId)
-        val ext = extensionFor(resolver.getType(uri), kind)
+        val mime = resolver.getType(uri)
+        if (kind.image && mime != null && mime !in IMAGE_MIMES) {
+            return@withContext Result.failure(ImportException("Choose a JPG or PNG image"))
+        }
+        val ext = extensionFor(mime, kind)
         val out = File(dir, "${kind.prefix}_${System.currentTimeMillis()}.$ext")
         try {
             val size = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
@@ -52,6 +58,13 @@ class EventFileStore(private val context: Context, private val files: AppFiles) 
     }
 
     private fun check(f: File, kind: Kind) {
+        if (kind.image) {
+            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeFile(f.path, o)
+            if (o.outWidth <= 0 || o.outHeight <= 0) throw ImportException("This image can't be read")
+            if (o.outMimeType != null && o.outMimeType !in IMAGE_MIMES) throw ImportException("Choose a JPG or PNG image")
+            return
+        }
         val r = MediaMetadataRetriever()
         try {
             r.setDataSource(f.path)
@@ -71,11 +84,17 @@ class EventFileStore(private val context: Context, private val files: AppFiles) 
     }
 
     private fun extensionFor(mime: String?, kind: Kind): String = when {
+        kind.image -> if (mime == "image/png") "png" else "jpg"
         kind.video -> "mp4"
         mime == "audio/mpeg" -> "mp3"
         mime == "audio/mp4" || mime == "audio/aac" || mime == "audio/x-m4a" -> "m4a"
         mime == "audio/ogg" -> "ogg"
         mime == "audio/wav" || mime == "audio/x-wav" -> "wav"
         else -> "mp3"
+    }
+
+    companion object {
+        /** 1.1.0 idle image: JPG or PNG only. */
+        val IMAGE_MIMES = setOf("image/jpeg", "image/jpg", "image/png")
     }
 }

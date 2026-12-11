@@ -49,7 +49,12 @@ import androidx.compose.ui.unit.dp
 import com.snapsi.booth.BuildConfig
 import com.snapsi.booth.R
 import com.snapsi.booth.core.print.DitherMethod
+import com.snapsi.booth.core.print.PrinterPreset
+import com.snapsi.booth.core.print.PrinterPresets
 import com.snapsi.booth.core.print.PrinterSlot
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import com.snapsi.booth.core.print.ThermalTuning
 import com.snapsi.booth.data.db.ShareStatus
 import com.snapsi.booth.printing.PairedDevice
@@ -146,7 +151,13 @@ fun PrinterTab() {
                     TextButton(onClick = { container.printQueue.disconnect(); refresh++ }) { Text(stringResource(R.string.printer_disconnect)) }
                 }
                 testResult?.let { Text(it) }
+                // 1.1.0 (D158): "mulai booth" opens the link and keeps it until the event ends.
+                if (status.linkFailed) Text(stringResource(R.string.p11_link_failed), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.p11_link_help), style = MaterialTheme.typography.bodySmall)
             }
+
+            QuickButtonsSection(slot, busy = testing || status.printing)
+            PresetSection(slot, device?.printerPresets.orEmpty()) { save(it) }
 
             SectionCard(stringResource(R.string.printer_paper_section)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -156,6 +167,7 @@ fun PrinterTab() {
                 SwitchRow(stringResource(R.string.printer_cutter), slot.cutter, { save(slot.copy(cutter = it)) }, help = stringResource(R.string.printer_cutter_help))
             }
             PaperRollSection()
+            LimitsSection()
 
             TuningSection(slot) { t -> save(slot.copy(tuning = t)) }
             QueueSection()
@@ -179,6 +191,15 @@ private fun TuningSection(slot: PrinterSlot, onChange: (ThermalTuning) -> Unit) 
     val t = slot.tuning
     var advanced by remember { mutableStateOf(false) }
     SectionCard(stringResource(R.string.printer_tuning_section)) {
+        // 1.1.0: one "darkness" slider for staff; the sliders below stay for fine tuning.
+        Text(stringResource(R.string.p11_darkness, if (t.darkness > 0) "+${t.darkness}" else t.darkness.toString()), style = MaterialTheme.typography.titleSmall)
+        Slider(
+            t.darkness.toFloat(), { onChange(t.copy(darkness = it.roundToInt())) },
+            valueRange = ThermalTuning.DARKNESS_MIN.toFloat()..ThermalTuning.DARKNESS_MAX.toFloat(),
+            steps = ThermalTuning.DARKNESS_MAX - ThermalTuning.DARKNESS_MIN - 1,
+        )
+        Text(stringResource(R.string.p11_darkness_help), style = MaterialTheme.typography.bodySmall)
+        HorizontalDivider()
         Text(stringResource(R.string.printer_brightness, t.brightness))
         Slider(t.brightness.toFloat(), { onChange(t.copy(brightness = it.roundToInt())) }, valueRange = -50f..50f)
         Text(stringResource(R.string.printer_contrast, "%.2f".format(t.contrast)))
@@ -201,6 +222,7 @@ private fun TuningSection(slot: PrinterSlot, onChange: (ThermalTuning) -> Unit) 
             NumberField(stringResource(R.string.printer_chunk_size), t.chunkSize.toLong(), 64L..16384L, { onChange(t.copy(chunkSize = it.toInt())) }, suffix = "B")
             NumberField(stringResource(R.string.printer_chunk_delay), t.chunkDelayMs.toLong(), 0L..500L, { onChange(t.copy(chunkDelayMs = it.toInt())) }, suffix = "ms")
             NumberField(stringResource(R.string.printer_band_delay), t.bandDelayMs.toLong(), 0L..1000L, { onChange(t.copy(bandDelayMs = it.toInt())) }, suffix = "ms")
+            SwitchRow(stringResource(R.string.p11_heat), t.sendHeat, { onChange(t.copy(sendHeat = it)) }, help = stringResource(R.string.p11_heat_help))
         }
     }
 }
@@ -266,3 +288,104 @@ fun statusLabel(status: String): String = stringResource(
         else -> R.string.status_cancelled
     },
 )
+
+/** 1.1.0 presets: built-in "80 mm standar / pelan", "58 mm", staff presets (max 5), or "Kustom". */
+@Composable
+private fun PresetSection(slot: PrinterSlot, custom: List<PrinterPreset>, onApply: (PrinterSlot) -> Unit) {
+    val container = appContainer()
+    val scope = rememberCoroutineScope()
+    var naming by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    val current = PrinterPresets.current(slot, custom)
+    val savedText = stringResource(R.string.p11_preset_saved)
+    val fullText = stringResource(R.string.p11_preset_full)
+    SectionCard(stringResource(R.string.p11_presets)) {
+        Text(stringResource(R.string.p11_presets_help), style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrinterPresets.BUILT_IN.forEach { p ->
+                FilterChip(current == p, { onApply(PrinterPresets.apply(slot, p)) }, label = { Text(stringResource(presetLabel(p))) })
+            }
+            custom.forEach { p ->
+                FilterChip(current == p, { onApply(PrinterPresets.apply(slot, p)) }, label = { Text(p.name) })
+            }
+            FilterChip(current == null, {}, label = { Text(stringResource(R.string.p11_preset_custom)) })
+        }
+        custom.forEach { p ->
+            TextButton(onClick = { scope.launch { container.settings.setPrinterPresets(PrinterPresets.delete(custom, p.name)) } }) {
+                Text(stringResource(R.string.p11_preset_delete, p.name))
+            }
+        }
+        OutlinedButton(onClick = { note = null; naming = true }) { Text(stringResource(R.string.p11_preset_save)) }
+        note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+    }
+    if (naming) {
+        var name by remember { mutableStateOf(slot.name.take(PrinterPresets.MAX_NAME)) }
+        AlertDialog(
+            onDismissRequest = { naming = false },
+            title = { Text(stringResource(R.string.p11_preset_save)) },
+            text = {
+                OutlinedTextField(name, { name = it.take(PrinterPresets.MAX_NAME) }, label = { Text(stringResource(R.string.p11_preset_name)) }, singleLine = true)
+            },
+            confirmButton = {
+                Button(enabled = name.isNotBlank(), onClick = {
+                    naming = false
+                    when (val r = PrinterPresets.save(custom, PrinterPresets.fromSlot(slot, name))) {
+                        is PrinterPresets.SaveResult.Saved -> { scope.launch { container.settings.setPrinterPresets(r.list) }; note = savedText }
+                        PrinterPresets.SaveResult.Full -> note = fullText
+                        PrinterPresets.SaveResult.EmptyName -> Unit
+                    }
+                }) { Text(stringResource(R.string.p11_save)) }
+            },
+            dismissButton = { TextButton(onClick = { naming = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+private fun presetLabel(p: PrinterPreset): Int = when (p.builtIn) {
+    PrinterPresets.SLOW_80.builtIn -> R.string.p11_preset_slow
+    PrinterPresets.MM_58.builtIn -> R.string.p11_preset_58
+    else -> R.string.p11_preset_std
+}
+
+/** 1.1.0 "Dorong kertas" (≈ 3 cm) and "Potong", through the queue's printer lock; off while something prints. */
+@Composable
+private fun QuickButtonsSection(slot: PrinterSlot, busy: Boolean) {
+    val container = appContainer()
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+    var running by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    val doneText = stringResource(R.string.p11_done)
+    fun run(action: suspend () -> Result<Unit>) {
+        running = true; result = null
+        scope.launch {
+            val r = action()
+            running = false
+            result = r.fold({ doneText }, { e -> (e as? PrinterException)?.let { resources.getString(PrintQueue.messageFor(it.error)) } ?: (e.message ?: "Error") })
+        }
+    }
+    SectionCard(stringResource(R.string.p11_quick)) {
+        Text(stringResource(R.string.p11_quick_help), style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(enabled = !busy && !running, onClick = { run { container.printQueue.pushPaper() } }) { Text(stringResource(R.string.p11_feed)) }
+            OutlinedButton(enabled = !busy && !running && slot.cutter, onClick = { run { container.printQueue.cutPaper() } }) { Text(stringResource(R.string.p11_cut)) }
+            if (running) CircularProgressIndicator(Modifier.padding(start = 8.dp))
+        }
+        result?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/** 1.1.0 per-session print limits (device setting): extra prints and staff reprints; 0 = no limit. */
+@Composable
+internal fun LimitsSection() {
+    val container = appContainer()
+    val scope = rememberCoroutineScope()
+    val device by container.settings.state.collectAsState(initial = null)
+    val d = device ?: return
+    SectionCard(stringResource(R.string.p11_limits)) {
+        NumberField(stringResource(R.string.p11_max_extra), d.maxExtraPrints.toLong(), 0L..50L, { v -> scope.launch { container.settings.setPrintLimits(v.toInt(), d.maxStaffReprints) } })
+        Text(stringResource(R.string.p11_max_extra_help), style = MaterialTheme.typography.bodySmall)
+        NumberField(stringResource(R.string.p11_max_staff), d.maxStaffReprints.toLong(), 0L..50L, { v -> scope.launch { container.settings.setPrintLimits(d.maxExtraPrints, v.toInt()) } })
+        Text(stringResource(R.string.p11_max_staff_help), style = MaterialTheme.typography.bodySmall)
+    }
+}

@@ -81,7 +81,7 @@ fun EventEditorScreen(nav: NavHostController, eventId: String) {
 
 /** The event editor sections (F03 step 5). Also embedded as the "Event" settings tab. */
 @Composable
-fun EventEditorContent(eventId: String, modifier: Modifier = Modifier, onStart: (() -> Unit)? = null) {
+fun EventEditorContent(eventId: String, modifier: Modifier = Modifier, onStart: (() -> Unit)? = null, onSetup: (() -> Unit)? = null) {
     val container = appContainer()
     val event by remember(eventId) { container.events.observe(eventId) }.collectAsState(initial = null)
     val e = event ?: return
@@ -89,6 +89,10 @@ fun EventEditorContent(eventId: String, modifier: Modifier = Modifier, onStart: 
     val update: ((EventConfig) -> EventConfig) -> Unit = { t -> scope.launch { container.events.updateConfig(eventId, t) } }
 
     FormColumn(modifier) {
+        // 1.1.0: the guided setup for this event.
+        if (onSetup != null) com.snapsi.booth.ui.components.PillButton(
+            stringResource(R.string.g11_setup_open), onSetup, Modifier.fillMaxWidth(), kind = com.snapsi.booth.ui.components.PillKind.Red, arrow = true,
+        )
         GeneralSection(e, update) { name -> scope.launch { container.events.rename(eventId, name) } }
         if (onStart != null) Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.event_start)) }
         EditorExtraSections(e, update)
@@ -105,7 +109,6 @@ fun EventEditorContent(eventId: String, modifier: Modifier = Modifier, onStart: 
 private fun GeneralSection(e: Event, update: ((EventConfig) -> EventConfig) -> Unit, onRename: (String) -> Unit) {
     var name by remember(e.id) { mutableStateOf(e.name) }
     var custom by remember(e.id) { mutableStateOf(e.config.texts.customText) }
-    var picking by remember { mutableStateOf(false) }
     SectionCard(stringResource(R.string.event_section_general)) {
         OutlinedTextField(
             value = name,
@@ -115,14 +118,7 @@ private fun GeneralSection(e: Event, update: ((EventConfig) -> EventConfig) -> U
             modifier = Modifier.fillMaxWidth(),
         )
         // V1: event date and the custom strip text (the {custom} field on strips).
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.v1_event_date) + ": " + (com.snapsi.booth.core.event.EventDates.label(e.config.date, LocalConfiguration.current.locales[0]) ?: stringResource(R.string.v1_event_date_none)),
-                modifier = Modifier.weight(1f),
-            )
-            OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.v1_event_date_pick)) }
-            if (e.config.date != null) TextButton(onClick = { update { it.copy(date = null) } }) { Text(stringResource(R.string.v1_event_date_clear)) }
-        }
+        EventDateRow(e, update)
         OutlinedTextField(
             value = custom,
             onValueChange = { v -> custom = v.take(80); update { it.copy(texts = it.texts.copy(customText = v.take(80))) } },
@@ -131,6 +127,20 @@ private fun GeneralSection(e: Event, update: ((EventConfig) -> EventConfig) -> U
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+/** V1 event date with a date picker (shared by the event editor and the "Siapkan acara" name step). */
+@Composable
+internal fun EventDateRow(e: Event, update: ((EventConfig) -> EventConfig) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.v1_event_date) + ": " + (com.snapsi.booth.core.event.EventDates.label(e.config.date, LocalConfiguration.current.locales[0]) ?: stringResource(R.string.v1_event_date_none)),
+            modifier = Modifier.weight(1f),
+        )
+        OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.v1_event_date_pick)) }
+        if (e.config.date != null) TextButton(onClick = { update { it.copy(date = null) } }) { Text(stringResource(R.string.v1_event_date_clear)) }
     }
     if (picking) {
         val state = androidx.compose.material3.rememberDatePickerState(initialSelectedDateMillis = com.snapsi.booth.core.event.EventDates.toUtcMillis(e.config.date))
@@ -149,7 +159,7 @@ private fun GeneralSection(e: Event, update: ((EventConfig) -> EventConfig) -> U
 }
 
 @Composable
-private fun ModesSection(c: EventConfig, update: ((EventConfig) -> EventConfig) -> Unit) {
+internal fun ModesSection(c: EventConfig, update: ((EventConfig) -> EventConfig) -> Unit) {
     SectionCard(stringResource(R.string.event_section_modes)) {
         SwitchRow(stringResource(R.string.mode_photo), c.modes.photo, { v -> update { it.copy(modes = it.modes.copy(photo = v)) } })
         // Round C: GIF/boomerang are hidden behind "Show GIF and boomerang" (guest flow section).
@@ -244,7 +254,6 @@ internal fun GuestFlowSection(c: EventConfig, update: ((EventConfig) -> EventCon
 @Composable
 private fun SharingSection(c: EventConfig, update: ((EventConfig) -> EventConfig) -> Unit) {
     var title by remember { mutableStateOf(c.sharing.title) }
-    var retakeLabel by remember { mutableStateOf(c.sharing.retakeLabel) }
     SectionCard(stringResource(R.string.event_section_sharing)) {
         OutlinedTextField(title, { title = it.take(80); update { cfg -> cfg.copy(sharing = cfg.sharing.copy(title = title)) } },
             label = { Text(stringResource(R.string.sharing_title_label)) }, modifier = Modifier.fillMaxWidth())
@@ -253,13 +262,7 @@ private fun SharingSection(c: EventConfig, update: ((EventConfig) -> EventConfig
         SwitchRow(stringResource(R.string.sharing_offline_qr), c.sharing.offlineQr, { v -> update { it.copy(sharing = it.sharing.copy(offlineQr = v)) } })
         NumberField(stringResource(R.string.sharing_link_hours), c.sharing.offlineLinkHours.toLong(), 1L..336L,
             { v -> update { it.copy(sharing = it.sharing.copy(offlineLinkHours = v.toInt())) } }, suffix = stringResource(R.string.unit_hours))
-        SwitchRow(stringResource(R.string.sharing_retake), c.sharing.retakeEnabled, { v -> update { it.copy(sharing = it.sharing.copy(retakeEnabled = v)) } })
-        if (c.sharing.retakeEnabled) {
-            NumberField(stringResource(R.string.sharing_retakes_per_session), c.sharing.retakesPerSession.toLong(), 0L..5L,
-                { v -> update { it.copy(sharing = it.sharing.copy(retakesPerSession = v.toInt())) } })
-            OutlinedTextField(retakeLabel, { retakeLabel = it.take(30); update { cfg -> cfg.copy(sharing = cfg.sharing.copy(retakeLabel = retakeLabel)) } },
-                label = { Text(stringResource(R.string.sharing_retake_label)) }, modifier = Modifier.fillMaxWidth())
-        }
+        RetakeRows(c, update)
         Text(stringResource(R.string.sharing_button_position), style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(c.sharing.buttonPosition == ButtonPosition.BOTTOM, { update { it.copy(sharing = it.sharing.copy(buttonPosition = ButtonPosition.BOTTOM)) } },
@@ -267,6 +270,19 @@ private fun SharingSection(c: EventConfig, update: ((EventConfig) -> EventConfig
             FilterChip(c.sharing.buttonPosition == ButtonPosition.SIDE, { update { it.copy(sharing = it.sharing.copy(buttonPosition = ButtonPosition.SIDE)) } },
                 label = { Text(stringResource(R.string.position_side)) })
         }
+    }
+}
+
+/** Retake on/off, retakes per session and the button label (event editor sharing section and the guide's guest-flow step). */
+@Composable
+internal fun RetakeRows(c: EventConfig, update: ((EventConfig) -> EventConfig) -> Unit) {
+    var retakeLabel by remember { mutableStateOf(c.sharing.retakeLabel) }
+    SwitchRow(stringResource(R.string.sharing_retake), c.sharing.retakeEnabled, { v -> update { it.copy(sharing = it.sharing.copy(retakeEnabled = v)) } })
+    if (c.sharing.retakeEnabled) {
+        NumberField(stringResource(R.string.sharing_retakes_per_session), c.sharing.retakesPerSession.toLong(), 0L..5L,
+            { v -> update { it.copy(sharing = it.sharing.copy(retakesPerSession = v.toInt())) } })
+        OutlinedTextField(retakeLabel, { retakeLabel = it.take(30); update { cfg -> cfg.copy(sharing = cfg.sharing.copy(retakeLabel = retakeLabel)) } },
+            label = { Text(stringResource(R.string.sharing_retake_label)) }, modifier = Modifier.fillMaxWidth())
     }
 }
 

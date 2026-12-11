@@ -121,6 +121,7 @@ fun WelcomeScreen(nav: NavHostController) {
     }
     val videoPath = e.config.idle.videoFile?.let { java.io.File(container.files.eventFiles(e.id), it) }?.takeIf { it.isFile }?.path
     var videoFailed by remember(videoPath) { mutableStateOf(false) }
+    val imagePath = e.config.idle.imageFile?.let { java.io.File(container.files.eventFiles(e.id), it) }?.takeIf { it.isFile }?.path
     val slides by produceState(emptyList<com.snapsi.booth.data.db.MediaEntity>(), e.id, e.config.idle.mode) {
         if (e.config.idle.mode == IdleMode.SLIDESHOW) value = container.slideshowItems(e)
     }
@@ -133,14 +134,19 @@ fun WelcomeScreen(nav: NavHostController) {
         IdleMode.SLIDESHOW -> if (slides.isNotEmpty()) {
             { SlideshowView(slides, w.idleSlideshowSec.coerceAtLeast(3) * 1000L, Modifier.fillMaxSize()) }
         } else null
+        // 1.1.0: a staff image from the event's files, full screen (fill = crop, fit = whole image).
+        IdleMode.IMAGE -> imagePath?.let { p ->
+            { com.snapsi.booth.ui.capture.AsyncThumb(p, Modifier.fillMaxSize(), if (e.config.idle.imageFill) ContentScale.Crop else ContentScale.Fit, maxPx = 2400) }
+        }
+        IdleMode.LOGO -> null
     }
     Box(Modifier.fillMaxSize()) {
         IdleContent(
             title = w.title,
             subtitle = w.subtitle,
             attract = w.attract,
-            // Round A backdrop image: used when the chosen mode has nothing to show.
-            background = background ?: if (w.backdropEnabled && w.backdropAssetId != null) ({ WelcomeBackdrop(e) }) else null,
+            // Round A backdrop image: used when the chosen mode has nothing to show (1.1.0: "Logo" always shows the logo).
+            background = background ?: if (e.config.idle.mode != IdleMode.LOGO && w.backdropEnabled && w.backdropAssetId != null) ({ WelcomeBackdrop(e) }) else null,
             onStart = { GuestFlow.start(nav) },
             extras = { WelcomeExtras(nav, e) },
         )

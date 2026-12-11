@@ -107,7 +107,7 @@ object ThermalImage {
 
     /** Full pipeline: ARGB pixels of an image already scaled to the paper width → packed rows. */
     fun process(argb: IntArray, width: Int, height: Int, tuning: ThermalTuning, rowBytes: Int): Pair<BooleanArray, ByteArray> {
-        val grey = applyTone(toGrey(argb), tuning.brightness, tuning.contrast, tuning.gamma)
+        val grey = applyTone(toGrey(argb), tuning.effectiveBrightness(), tuning.contrast, tuning.gamma)
         val bits = dither(grey, width, height, tuning.dither)
         return bits to pack(bits, width, height, rowBytes)
     }

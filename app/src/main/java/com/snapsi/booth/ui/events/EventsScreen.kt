@@ -129,20 +129,13 @@ fun EventsScreen(nav: NavHostController) {
         }
     }
 
-    if (creating) {
-        NameDialog(
-            title = stringResource(R.string.event_new),
-            initial = "",
-            onDismiss = { creating = false },
-            onConfirm = { name ->
-                creating = false
-                scope.launch {
-                    val e = container.events.create(name)
-                    container.onEventCreated(e.id)
-                    nav.navigate(Routes.editor(e.id))
-                }
-            },
-        )
+    // 1.1.0: a new event opens "Siapkan acara" (the name is step 1).
+    androidx.compose.runtime.LaunchedEffect(creating) {
+        if (!creating) return@LaunchedEffect
+        creating = false
+        val e = container.events.create(com.snapsi.booth.core.setup.EventSetup.NAME_PREFIX.trim())
+        container.onEventCreated(e.id)
+        nav.navigate(Routes.setup(e.id, fresh = true))
     }
     duplicating?.let { src ->
         NameDialog(
@@ -151,7 +144,8 @@ fun EventsScreen(nav: NavHostController) {
             onDismiss = { duplicating = null },
             onConfirm = { name ->
                 duplicating = null
-                scope.launch { container.events.duplicate(src.id, name) }
+                // 1.1.0: the copy opens "Siapkan acara" (every step asks again, values kept).
+                scope.launch { container.events.duplicate(src.id, name)?.let { copy -> nav.navigate(Routes.setup(copy.id)) } }
             },
         )
     }

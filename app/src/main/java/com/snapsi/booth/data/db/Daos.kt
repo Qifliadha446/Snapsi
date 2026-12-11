@@ -206,6 +206,14 @@ interface ShareDao {
 
     @Query("SELECT COUNT(*) FROM share_record WHERE channel = 'print' AND status IN ('pending','inProgress')")
     suspend fun openPrintCount(): Int
+
+    /** 1.1.0: sheets staff printed or queued for a session (the record's "created" audit row has a staff actor). */
+    @Query(
+        "SELECT COALESCE(SUM(s.copies), 0) FROM share_record s WHERE s.sessionId = :sessionId AND s.channel = 'print' " +
+            "AND s.status IN ('pending','inProgress','sent') AND EXISTS (SELECT 1 FROM record_event e " +
+            "WHERE e.recordId = s.id AND e.fromStatus IS NULL AND e.actor LIKE 'staff%')",
+    )
+    suspend fun staffSheetsForSession(sessionId: String): Int
 }
 
 @Dao

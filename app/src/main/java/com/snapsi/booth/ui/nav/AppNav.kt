@@ -62,11 +62,14 @@ object Routes {
     const val READINESS = "readiness"
     const val PAUSE = "pause"
     const val END_EVENT = "endEvent"
+    /** 1.1.0 "Siapkan acara" for an event: [step] opens one step (blank = resume), [fresh] shows "Mulai baru / Salin" first. */
+    const val SETUP = "setup/{id}?step={step}&fresh={fresh}"
 
     /** Guest screens: the hidden staff corner (3 taps + PIN → quick menu) sits on top of these. */
     val GUEST = setOf(WELCOME, LAYOUTS, PACKAGES, PAYMENT, CAPTURE, REVIEW, PRINTING, SHARING, PLAY_AGAIN, GALLERY, GALLERY_SESSION, SLIDESHOW)
 
     fun editor(id: String) = "event/$id"
+    fun setup(id: String, step: String = "", fresh: Boolean = false) = "setup/$id?step=$step&fresh=$fresh"
     fun settings(tab: String = "") = "settings?tab=$tab"
     fun packages(layoutId: String) = "packages?layoutId=$layoutId"
     fun playAgain(sessionId: String) = "playAgain/$sessionId"
@@ -136,6 +139,18 @@ private fun AppNavHost(nav: NavHostController) {
             EventEditorScreen(nav, it.arguments?.getString("id").orEmpty())
         }
         composable(Routes.WELCOME) { WelcomeScreen(nav) }
+        composable(
+            Routes.SETUP,
+            arguments = listOf(
+                navArgument("id") { type = NavType.StringType },
+                navArgument("step") { type = NavType.StringType; defaultValue = "" },
+                navArgument("fresh") { type = NavType.BoolType; defaultValue = false },
+            ),
+        ) {
+            com.snapsi.booth.ui.setup.SetupScreen(
+                nav, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("step").orEmpty(), it.arguments?.getBoolean("fresh") == true,
+            )
+        }
         composable(
             Routes.SETTINGS,
             arguments = listOf(navArgument("tab") { type = NavType.StringType; defaultValue = "" }),

@@ -36,6 +36,10 @@ data class EventConfig(
     val sound: SoundConfig = SoundConfig(),
     /** V1: the event's date (ISO yyyy-MM-dd), set in Acara; null = not set (the strip date stays "today"). */
     val date: String? = null,
+    /** 1.1.0 "Siapkan acara": optional venue, shown to staff only. */
+    val location: String = "",
+    /** 1.1.0 "Siapkan acara": which guide steps staff confirmed or skipped (see core/setup/EventSetup). */
+    val setup: SetupState = SetupState(),
 ) {
     companion object {
         const val CURRENT_VERSION = 1
@@ -47,8 +51,8 @@ data class EventConfig(
             explicitNulls = false
         }
 
-        /** Our defaults for a new event (D10): photo + offline QR on, usable without edits. */
-        fun newEventDefaults(): EventConfig = EventConfig()
+        /** Our defaults for a new event (D10): photo + offline QR on, usable without edits; 1.1.0: guided setup tracked. */
+        fun newEventDefaults(): EventConfig = EventConfig(setup = SetupState(tracked = true))
 
         fun encode(config: EventConfig): String = json.encodeToString(serializer(), config)
 
@@ -93,6 +97,7 @@ data class EventConfig(
             quickConfirmSec = payment.quickConfirmSec.coerceIn(0, 120),
         ),
         layouts = layouts.copy(selectedIndex = layouts.selectedIndex.coerceAtLeast(0)),
+        location = location.take(80),
         survey = survey.copy(questions = survey.questions.take(SurveyConfig.MAX_QUESTIONS).map { q ->
             q.copy(choices = q.choices.ifEmpty { listOf("") })
         }),
@@ -368,15 +373,34 @@ data class IdleConfig(
     val videoFile: String? = null,
     /** V1: what the idle screen shows (video by default; the snapsi logo when there is no video). */
     val mode: IdleMode = IdleMode.VIDEO,
+    /** 1.1.0 [IdleMode.IMAGE]: JPG/PNG inside `files/eventfiles/<eventId>/`, or null. */
+    val imageFile: String? = null,
+    /** 1.1.0: fill the screen (crop) or fit the whole image. */
+    val imageFill: Boolean = true,
 )
 
-/** V1 idle screen options per event. LIVE_CAMERA and SLIDESHOW bring back the Round A welcome options. */
+/** V1 idle screen options per event. LIVE_CAMERA and SLIDESHOW bring back the Round A welcome options; 1.1.0 adds IMAGE and LOGO. */
 @Serializable
 enum class IdleMode {
     @SerialName("video") VIDEO,
+    @SerialName("image") IMAGE,
     @SerialName("liveCamera") LIVE_CAMERA,
     @SerialName("slideshow") SLIDESHOW,
+    @SerialName("logo") LOGO,
 }
+
+/**
+ * 1.1.0 "Siapkan acara" progress, kept in the event's config JSON. [tracked] is false for events made before the
+ * guide existed: their steps count as done when the event's facts are fine, so old events never turn red.
+ */
+@Serializable
+data class SetupState(
+    val tracked: Boolean = false,
+    /** Step keys staff confirmed ("Pakai ini" / "Lanjut"). */
+    val confirmed: List<String> = emptyList(),
+    /** Optional step keys staff skipped ("Lewati"). */
+    val skipped: List<String> = emptyList(),
+)
 
 /**
  * Per-event strip texts (Round D2), used by layout field layers (`coupleNames`, `hashtag`, `customText`,

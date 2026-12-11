@@ -120,6 +120,9 @@ fun AboutTab(onAfterReset: () -> Unit, onEvents: () -> Unit) {
             SwitchRow(stringResource(R.string.about_autostart), d.autoStart, { scope.launch { container.settings.setAutoStart(it) } }, help = stringResource(R.string.about_autostart_help))
         }
 
+        // 1.1.0 in-app updater (GitHub Releases).
+        UpdateSection()
+
         SectionCard(stringResource(R.string.about_storage)) {
             Text(stringResource(R.string.about_free, Formatter.formatShortFileSize(context, container.files.freeBytes())))
             Text(stringResource(R.string.about_assets, Formatter.formatShortFileSize(context, assetBytes)), style = MaterialTheme.typography.bodySmall)

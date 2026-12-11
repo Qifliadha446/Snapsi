@@ -6,6 +6,16 @@ Labels are given as **Indonesian (English)**, because the app is in Indonesian b
 
 > Versi Bahasa Indonesia: [04 Staff Guide (ID)](04%20Staff%20Guide%20%28ID%29.md)
 
+## How to run a booth from scratch (1.1.0)
+
+1. **New event:** Dashboard or Events → **Acara baru**. The guide **Siapkan acara** (Set up event) opens.
+2. **Start:** choose **Mulai baru** (Snapsi defaults) or **Salin dari acara sebelumnya** (copies layouts, frame, strip text, packages, payment, idle screen, sound, survey and guest flow; never photos or records).
+3. **The guide:** one step per screen, "langkah n dari 10". Each step shows what is set now: **Pakai ini** (Use this) keeps it and goes straight to the next step, **Ubah** (Change) opens the normal editor right there, **Lewati** (Skip) only on optional steps. A step you already confirmed shows "Sudah dipakai" and only **Lanjut** (Next). Required: **Nama**, **Template & frame** (at least 1 layout), **Paket & harga** (choose paid or **Gratis**) and **Pembayaran** when guests pay (a valid QRIS; use **Tes tampilan QR**). Each step is saved at once; leave any time and the dashboard card **Setup acara n/10 → Lanjutkan setup** brings you back to the first unfinished step.
+4. **Ringkasan** (Summary): ✓ / "dilewati" / red "belum"; tap a row to go back to it. **Simpan & cek kesiapan** opens Cek kesiapan.
+5. **Cek kesiapan:** two groups, **Acara** (this event) and **Perangkat** (this tablet: printer, test print, paper, Wi-Fi, camera, storage, battery). Only required items turn red: a skipped optional item is green ("dilewati"), one you never opened is grey ("atur"). Paper is red only when strips left are at or below the warning level (or the roll is empty); no spare roll only adds a note while paper is low. Tap **perbaiki** on every red row.
+6. **mulai booth.** If something required is still red, a dialog lists it: **Lengkapi** (Complete it) takes you there; **Tetap mulai** (Start anyway) asks once more. The optional idle screen and survey never block.
+7. **After the event:** Dashboard → **Selesai acara** (export, then close the event).
+
 ## Before you start: when is the PIN asked?
 
 - When the booth is **unlocked** (you are on the staff screens, kiosk off), most staff actions run **without** the PIN.
@@ -31,9 +41,11 @@ Changes are saved immediately; there is no Save button except for the Wi-Fi form
 | **Sesi hari ini** (Sessions today) | Completed sessions of the active event today. |
 | **Pendapatan hari ini** (Revenue today) | The sum of payments marked paid today. Only QRIS payments bring money: voucher and free sessions are recorded at Rp 0. |
 | **Strip dicetak hari ini** (Strips printed today) | All strips sent to the printer today, **including staff reprints**. |
-| **Sisa kertas** (Paper left) | "≈ n strip" from the paper counter. |
+| **Sisa kertas** (Paper left) | "≈ n strip" from the paper counter and the spare rolls in stock. Red when paper is low or spare rolls run out. **Tap it** to open **Atur kertas** (see Paper roll below). |
+| **Update x.y.z tersedia** banner | Only when a new Snapsi version is available (staff screens only, never guests). **Update** opens Settings → About → Update aplikasi. After an update the dashboard shows "Snapsi sudah diperbarui ke x.y.z" with what's new, once. |
 | **mulai booth** (start booth) | Runs the readiness check, then turns on kiosk mode and opens the guest idle screen. |
 | **Readiness card** | "Booth siap" or the number of checks that need attention; **Cek** opens the readiness screen. |
+| **Setup acara n/10** (1.1.0) | Progress of the **Siapkan acara** guide for the active event. Green when every required step is done; otherwise it names what is still required. **Lanjutkan setup** opens the first unfinished step. |
 | **Media acara** (Event media) | All photos, strips and GIFs of the event; share, print or delete a session. |
 | **Mulai mode slideshow** | Full-screen slideshow of the latest photos (leave: press and hold the top-right corner + PIN). |
 | **Tiles** | Acara, Layout & Frame, Paket & Harga, Pembayaran, Printer, Wi-Fi & Download, Kamera, Alur Tamu, Layar Idle & Suara, Survei & Persetujuan, Galeri & Tampilan, Laporan, Backup, Kiosk & PIN, Tentang. |
@@ -51,7 +63,8 @@ Note: the **Layar Idle & Suara** tile opens the idle screen settings. The sound 
 
 The event list. Tap a card to make it the active event. Icons on each card: **pencil** (Ubah / Edit), **copy** (Duplikat acara / Duplicate) and **delete**.
 
-- **Duplicate** copies the settings and the links to the event's layouts and images, not photos or records. The copy is called "<name> (salinan)".
+- **Duplicate** copies the settings, the links to the event's layouts and images, and its own files (idle video and image, music, voice), not photos or records. The copy is called "<name> (salinan)" and opens the **Siapkan acara** guide so every step is checked once more (1.1.0).
+- **Acara baru** (New event) creates "Snapsi x" and opens the guide; the name is step 1 (1.1.0).
 - **Delete** asks "Hapus "<name>"?". Tick **Hapus juga foto dan catatannya** (Also delete its photos and records) to remove those too. Records can't be deleted while a payment is still open.
 
 ### Event editor (pencil icon, or the "Acara" tab in Settings) — per event
@@ -73,7 +86,7 @@ The editor also contains the sections **Alur tamu**, **Mode pemotretan**, **Mula
 
 | Option | Default | Recommended | What it does / when to change |
 |---|---|---|---|
-| **Layar idle** mode: Video / Latar kamera langsung / Slideshow strip terbaru | Video | Video with an event clip, or slideshow once photos exist | What guests see while waiting. Video without a file shows the snapsi logo. Live camera shows the camera picture. Slideshow shows recent photos. |
+| **Layar idle** mode: Video / Gambar / Latar kamera langsung / Slideshow strip terbaru / Logo | Video | Video with an event clip, or slideshow once photos exist | What guests see while waiting. Video without a file shows the snapsi logo. **Gambar** (Image, 1.1.0) shows one JPG/PNG full screen: **Pilih gambar**, then **Penuhi layar** (fill, may crop) or **Tampilkan utuh** (fit). The image is copied into the event, so it goes along with export and backup. Live camera shows the camera picture. Slideshow shows recent photos. Logo shows only the snapsi logo. |
 | **Detik per foto** (Seconds per photo), slideshow only | 60 s | 5–10 s | How long each photo stays in the idle slideshow. The field accepts 3–600 s, but the app stores at least **15 s**. |
 | **Judul di layar idle** (Title, optional) | empty | Event name | Large text on the idle screen. |
 | **Subjudul** (Subtitle, optional) | empty | Date or hashtag | Smaller text under the title. |
@@ -193,17 +206,22 @@ At least one capture mode must be on, otherwise the start-up warns "belum ada mo
 
 | Option | Default | Recommended | What it does / when to change |
 |---|---|---|---|
+| **Preset printer** (1.1.0) | 80 mm standar | Your printer's preset | **80 mm standar** (1024 B / 20 ms / 50 ms), **80 mm pelan (printer murah/lama)** (512 B / 40 ms / 100 ms), **58 mm** (384 dots, no cutter) or **Kustom**. A preset fills paper width, cutter and sending speed only. **Simpan pengaturan sekarang sebagai preset** saves your values under a name (e.g. the printer model), max 5; **Hapus preset** removes one. |
 | Paired device list | none | Your 80 mm printer | Pair in Android Bluetooth first (**Buka pengaturan Bluetooth**). The status shows "Terhubung" or "Tidak terhubung (terhubung saat mencetak)". |
 | **Uji cetak** (Test print) | — | Before every event | The ruler must reach both edges; the grey steps must look different. Also makes the readiness row "Tes cetak hari ini" green. |
 | **Putuskan** (Disconnect) | — | — | Drops the Bluetooth link. |
+| Printer connection during an event (1.1.0) | — | — | **mulai booth** connects the printer in the background and keeps the connection until **Selesai acara** or **Putuskan** — also while you open the dashboard or leave kiosk for a moment. If it can't connect, the booth still starts and the dashboard, quick menu and this screen show "Printer tidak tersambung…"; switch the printer on, prints try again by themselves. |
+| **Tombol cepat: Dorong kertas / Potong** (1.1.0) | — | — | **Dorong kertas** feeds about 3 cm of paper; **Potong** cuts (only with the cutter on). Both are greyed out while something prints. |
 | Paper width: **80 mm (576 titik)** / **58 mm (384 titik)** | 80 mm | Match your printer | Wrong width = cut off or narrow prints. |
 | **Potong setiap selesai cetak** (Cut after each print) | on | on | Printers without a cutter ignore it. |
+| **Kepekatan cetak** (Print darkness, 1.1.0) | 0 | 0, then adjust | −3…+3. Move to **+** when prints are too pale, to **−** when too dark. It adjusts the brightness for you — use this first; the sliders below are for fine tuning. |
 | **Kecerahan** (Brightness) | 10 | 0–20 | −50…50. Raise if prints are too dark. |
 | **Kontras** (Contrast) | 1.1 | 1.0–1.3 | 0.5–2.0. |
 | **Gamma** | 1.6 | 1.4–1.8 | 1.0–2.2. Higher lightens mid-tones (faces). |
 | **Dithering** | Floyd–Steinberg | Floyd–Steinberg for photos | Also Atkinson (lighter, more contrast) and **Ambang** (threshold; text only). |
 | **Kembalikan ke bawaan** | — | — | Resets the four quality settings. |
-| **Pengaturan pengiriman lanjutan** (Advanced sending) | rows per band 128, chunk 1024, pause between chunks 20 ms, pause between bands 50 ms | defaults | Lower the chunk size or raise the pauses if prints stop half way or come out garbled. |
+| **Pengaturan pengiriman lanjutan** (Advanced sending) | rows per band 128, chunk 1024, pause between chunks 20 ms, pause between bands 50 ms | defaults | Lower the chunk size or raise the pauses if prints stop half way or come out garbled (or pick the **80 mm pelan** preset). |
+| **Kirim pengaturan panas ke printer** (in Advanced, 1.1.0) | off | off | Sends the printer's heat command (ESC 7) following the darkness before every print. **Not all printers support it** — many ignore it. Turn it off if prints look strange. |
 | **Pratinjau** | — | — | Shows how the printer will print a sample. |
 | **Antrean cetak** (Print queue) | — | — | Waiting/failed prints with **Coba lagi** / **Batal**. |
 
@@ -211,11 +229,27 @@ At least one capture mode must be on, otherwise the start-up warns "belum ada mo
 
 | Option | Default | Limits | What it does |
 |---|---|---|---|
-| **Panjang gulungan** (Roll length) | 30 m | 1–500 m | Length of a full roll. |
 | **Kertas lebih per strip** (Feed per strip) | 15 mm | 0–100 mm | Paper fed out to the cutter after each strip. |
-| **Gulungan baru** (New roll) | — | — | Tap when you fit a new roll; the counter starts from zero. |
+| **Atur kertas** (Set up paper, 1.1.0) | — | — | Opens the dialog below. Also opens when you tap the **Sisa kertas** card on the dashboard. |
+| **Gulungan baru** (New roll) | — | — | Tap when you fit a new roll; the counter starts from zero and **one spare roll is taken from the stock** (never below 0). |
 
-The screen shows "Kertas: kira-kira sisa n strip (x dari y m terpakai)". Below 15 strips it warns to have a new roll ready. The count is an **estimate**.
+**Atur kertas** dialog (saved together with **Simpan**):
+
+| Field | Default | What it does |
+|---|---|---|
+| **Sisa strip di rol ini** (Strips left on this roll) | the current estimate | Type what you counted; the counter continues from this number (written to the records). |
+| **Stok rol cadangan** (Spare rolls in stock) | 0 | How many full rolls you have with you. **Gulungan baru** takes one. With 1 or 0 spare rolls **and** low paper, the dashboard and readiness screen warn you. |
+| **Ukuran rol** (Roll size): **Meter** / **Strip per rol** | Meter, 30 m | Metres = the roll length printed on the box. Strips per roll = how many strips a roll gave you last time (e.g. 120); the estimate then follows that number. |
+| **Batas peringatan kertas** (Low-paper warning level) | 15 strips | Below this many strips the dashboard warns. 0 = never warn. |
+
+The screen shows "Kertas: kira-kira sisa n strip (x dari y m terpakai)" (or "(rol berisi n strip)") and "Rol cadangan: n". The count is an **estimate**. Users of 1.0.0 keep their 30 m / 15 mm values.
+
+### Print limits per session (on the Printer screen) — per device (1.1.0)
+
+| Option | Default | What it does |
+|---|---|---|
+| **Maks cetak tambahan per sesi** (Max extra prints per session) | 3 | Paid or voucher copies beyond the package. When reached, the guest sees "Batas cetak tambahan untuk sesi ini sudah tercapai." 0 = no limit. |
+| **Maks cetak ulang staf per sesi** (Max staff reprints per session) | 2 | Free staff prints of one session (quick menu reprint, Media acara → Cetak). When reached: "Batas cetak ulang staf untuk sesi ini sudah tercapai". 0 = no limit. Staff reprints never use up the guest's own copies. |
 
 ## Wi-Fi & download (tile "Wi-Fi & Download", tab "Berbagi & Wi-Fi") — per device
 
@@ -346,6 +380,7 @@ Each code shows its kind, expiry and "sisa n dari m" (n of m left).
 | **Ekspor diagnostik** | A zip with logs and device info (no secrets) for support. |
 | **Kosongkan antrean cetak** | Cancels all waiting prints. |
 | **Reset data aplikasi** | Deletes everything except the device id (PIN, two confirmations). See [Backup and Reset](05%20Features/Backup%20and%20Reset.md). |
+| **Update aplikasi** (App update, 1.1.0) | Current version, **Terakhir dicek** (last checked), status (Sudah versi terbaru / Update x.y.z tersedia + what's new / Mengunduh… / Siap dipasang / a problem), **Cek update** and **Update sekarang**. Switches **Cek update otomatis** and **Download otomatis kalau ada update** (both on). See *Updating Snapsi* below. |
 
 The support line is a placeholder: "Tautan syarat dan kebijakan privasi akan ditambahkan di sini."
 
@@ -385,7 +420,16 @@ A static QRIS can't be checked automatically. Always check before confirming. Ev
 
 ### Reprinting
 
-Quick menu → **Cetak ulang strip terakhir** (the newest strip). For an older strip: dashboard → **Media acara** → open the session → **Cetak**.
+Quick menu → **Cetak ulang strip terakhir** (the newest strip). For an older strip: dashboard → **Media acara** → open the session → **Cetak**. Each session allows **Maks cetak ulang staf per sesi** staff reprints (default 2, Printer screen).
+
+### Updating Snapsi (1.1.0)
+
+1. Before or after an event (not during one): when the dashboard shows **Update x.y.z tersedia**, tap **Update** (or Settings → About → **Cek update**). The tablet needs internet for this; booth Wi-Fi without internet is fine the rest of the time.
+2. Read what's new, tap **Update sekarang**, enter the PIN and confirm.
+3. **Only the first time on a tablet:** Snapsi explains that Android must allow it to install updates. Tap **Buka pengaturan**, turn on **Izinkan dari sumber ini** (Allow from this source), press Back. The update continues.
+4. Android may ask "Update this app?" → **Update**. Snapsi closes for a moment and opens again (or tap the notification "Snapsi diperbarui ke x.y.z"). Events, photos, layouts, records and settings stay.
+
+The update is refused if a guest session or the booth is running, kiosk mode (screen pinning) is on, the battery is under 30 % without a charger, or prints are still waiting — the app tells you which. It also refuses any file that isn't the genuine Snapsi update (wrong size, checksum or signature). If installing fails, **Coba lagi** tries again without downloading again.
 
 ### Pausing
 
@@ -393,7 +437,8 @@ Quick menu → **Istirahat sebentar**. Guests see "istirahat sebentar ya!". Tap 
 
 ### Changing the paper roll
 
-- Planned: quick menu → **Ganti rol kertas**, or Printer → **Gulungan baru**.
+- Planned: quick menu → **Ganti rol kertas**, or Printer → **Gulungan baru** (takes one roll from **Stok rol cadangan**).
+- Counted the paper yourself? Dashboard → tap **Sisa kertas** → **Atur kertas** → type **Sisa strip di rol ini**.
 - When the counter reaches 0, the next print stops and the printing screen asks staff "Ganti rol kertas?" (after the PIN): **Rol baru dipasang** (new roll fitted, counter reset, print continues), **Cetak saja** (print anyway, the counter is only an estimate) or **Batalkan cetak**.
 - If the printer itself reports "Kertas printer habis", fit a new roll; the print continues by itself (the app checks every 5 seconds). Tap Gulungan baru so the counter is right.
 

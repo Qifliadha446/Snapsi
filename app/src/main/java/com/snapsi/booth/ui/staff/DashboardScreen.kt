@@ -36,6 +36,11 @@ import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material.icons.rounded.Slideshow
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import com.snapsi.booth.update.pendingInfo
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -105,6 +110,20 @@ data class DashboardState(
     val stripsToday: Int,
     val stripsLeft: Int,
     val readiness: List<ReadyRow>?,
+    /** 1.1.0: low-paper level, spare rolls, "printer not connected" line, soft warnings, available update. */
+    val paperLowLevel: Int = PaperRoll.LOW_STRIPS,
+    val spareRolls: Int = 0,
+    val spareLow: Boolean = false,
+    val printerLine: String? = null,
+    val softWarnings: List<String> = emptyList(),
+    val updateVersion: String? = null,
+    /** 1.1.0 "Siapkan acara" card: steps done (null = no card), all required steps done, the missing required steps. */
+    val setupDone: Int? = null,
+    val setupTotal: Int = com.snapsi.booth.core.setup.EventSetup.STEPS.size,
+    val setupComplete: Boolean = false,
+    val setupMissing: String? = null,
+    /** 1.1.0: the active event's "Acara" checks, counted with the device checks in the readiness card. */
+    val eventReadiness: List<EventRow> = emptyList(),
 )
 
 /** V1 staff home: event + switch, live stats, "mulai booth", readiness card, tiles, "selesai acara". */
@@ -130,10 +149,35 @@ fun DashboardScreen(nav: NavHostController) {
             delay(15_000)
         }
     }
-    LaunchedEffect(Unit) { readiness = runCatching { container.readiness.gather() }.getOrNull() }
+    LaunchedEffect(Unit) {
+        // 1.1.0: the dashboard is the other place an automatic update check may run (at most every 6 h).
+        container.updates.checkIfDue()
+        readiness = runCatching { container.readiness.gather() }.getOrNull()
+    }
     val rows = readiness?.let { readyRows(it) }
+    val soft = readiness?.let { softLines(it) }.orEmpty()
+    // 1.1.0: "Setup acara n/10" for the active event.
+    val setupFacts by androidx.compose.runtime.produceState<com.snapsi.booth.core.setup.SetupFacts?>(null, event) { value = event?.let { container.setupFacts(it) } }
+    val setup = com.snapsi.booth.core.setup.EventSetup
+    val setupMissing = if (event != null && setupFacts != null) setup.missingRequired(event.config, setupFacts!!).map { stringResource(com.snapsi.booth.ui.setup.stepTitle(it)) } else emptyList()
+    val printer by container.printQueue.status.collectAsState()
+    val update by container.updates.state.collectAsState()
+    var paperSetup by remember { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
+    val updatedText = device?.updateDoneVersionName?.let { stringResource(R.string.u11_updated, it) }
+    // 1.1.0: one-time "Snapsi sudah diperbarui ke …" with the release notes after an in-app update.
+    LaunchedEffect(updatedText) {
+        val d = device ?: return@LaunchedEffect
+        if (updatedText == null) return@LaunchedEffect
+        val notes = (if (language == "in" || language == "id") d.updateNotesId.ifBlank { d.updateNotesEn } else d.updateNotesEn.ifBlank { d.updateNotesId }).trim()
+        // Shown from the screen scope: clearing the flag below changes this effect's key but must not hide it.
+        scope.launch { snackbar.showSnackbar(if (notes.isEmpty()) updatedText else updatedText + "\n" + notes, actionLabel = "OK", duration = SnackbarDuration.Indefinite) }
+        container.settings.clearUpdateDone()
+    }
 
     StaffScaffold(nav, stringResource(R.string.v1_dashboard_title), StaffDest.HOME, onBack = null) { m ->
+      Box(m) {
         DashboardContent(
             state = DashboardState(
                 eventName = event?.name,
@@ -144,7 +188,20 @@ fun DashboardScreen(nav: NavHostController) {
                 stripsToday = stats.third,
                 stripsLeft = device?.stripsLeft ?: 0,
                 readiness = rows,
+                paperLowLevel = device?.paperLowStrips ?: PaperRoll.LOW_STRIPS,
+                spareRolls = device?.spareRolls ?: 0,
+                spareLow = device?.spareLow == true,
+                printerLine = if (printer.linkFailed) stringResource(R.string.p11_link_failed) else null,
+                softWarnings = soft,
+                updateVersion = update.pendingInfo?.versionName,
+                setupDone = if (event != null && setupFacts != null) setup.doneCount(event.config, setupFacts!!) else null,
+                setupComplete = setupMissing.isEmpty(),
+                setupMissing = setupMissing.joinToString(", "),
+                eventReadiness = if (event != null && setupFacts != null) eventRows(event, setupFacts!!) else emptyList(),
             ),
+            onSetup = { activeId?.let { nav.navigate(Routes.setup(it)) } },
+            onPaper = { paperSetup = true },
+            onUpdate = { nav.navigate(Routes.settings("about")) },
             onSwitch = { id -> scope.launch { container.events.setActive(id) } },
             onNewEvent = { creating = true },
             onStart = start,
@@ -153,19 +210,20 @@ fun DashboardScreen(nav: NavHostController) {
             onMedia = { nav.navigate(Routes.media()) },
             onSlideshow = { nav.navigate(Routes.SLIDESHOW) },
             onEndEvent = { nav.navigate(Routes.END_EVENT) },
-            modifier = m,
+            modifier = Modifier.fillMaxSize(),
         )
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(BoothSpace.s))
+      }
     }
-    if (creating) {
-        NameDialog(stringResource(R.string.event_new), "", { creating = false }) { name ->
-            creating = false
-            scope.launch {
-                val ne = container.events.create(name)
-                container.onEventCreated(ne.id)
-                container.events.setActive(ne.id)
-                nav.navigate(Routes.editor(ne.id))
-            }
-        }
+    if (paperSetup) com.snapsi.booth.ui.settings.PaperSetupDialog(onDismiss = { paperSetup = false })
+    // 1.1.0: a new event opens "Siapkan acara" (name is step 1).
+    LaunchedEffect(creating) {
+        if (!creating) return@LaunchedEffect
+        creating = false
+        val ne = container.events.create(com.snapsi.booth.core.setup.EventSetup.NAME_PREFIX.trim())
+        container.onEventCreated(ne.id)
+        container.events.setActive(ne.id)
+        nav.navigate(Routes.setup(ne.id, fresh = true))
     }
 }
 
@@ -181,6 +239,9 @@ fun DashboardContent(
     onSlideshow: () -> Unit,
     onEndEvent: () -> Unit,
     modifier: Modifier = Modifier,
+    onPaper: () -> Unit = {},
+    onUpdate: () -> Unit = {},
+    onSetup: () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
@@ -188,6 +249,17 @@ fun DashboardContent(
         verticalArrangement = Arrangement.spacedBy(BoothSpace.s),
     ) {
         StaffModePill(stringResource(R.string.v1_staff_mode))
+        // 1.1.0: small update banner (staff dashboard only, never on guest screens).
+        state.updateVersion?.let { v ->
+            Row(
+                Modifier.fillMaxWidth().clip(BoothTheme.shapes.cardSmall).background(scheme.primaryContainer).padding(horizontal = BoothSpace.s, vertical = BoothSpace.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.SystemUpdate, null, tint = scheme.primary)
+                Text(stringResource(R.string.u11_banner, v), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).padding(start = BoothSpace.xs))
+                TextButton(onClick = onUpdate) { Text(stringResource(R.string.u11_banner_button)) }
+            }
+        }
         // Event + switch.
         var menu by remember { mutableStateOf(false) }
         Row(
@@ -210,6 +282,10 @@ fun DashboardContent(
                 }
             }
         }
+        // 1.1.0: guided setup progress of the active event.
+        state.setupDone?.let { done ->
+            com.snapsi.booth.ui.setup.SetupProgressCard(done, state.setupTotal, state.setupComplete, state.setupMissing, onSetup)
+        }
         // Live stats.
         val stats = listOf(
             Triple(stringResource(R.string.v1_stat_sessions), state.sessionsToday.toString(), Icons.Rounded.CameraAlt),
@@ -223,15 +299,24 @@ fun DashboardContent(
                 stats.chunked(perRow).forEachIndexed { rowIndex, row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
                         row.forEachIndexed { i, (label, value, icon) ->
-                            val warn = rowIndex * perRow + i == 3 && PaperRoll.isLow(state.stripsLeft)
-                            StatCard(label, value, icon, warn, Modifier.weight(1f))
+                            val paper = rowIndex * perRow + i == 3
+                            // D165: red only when empty or at/below the warning level; spare rolls alone never turn it red.
+                            val warn = paper && (state.stripsLeft <= 0 || PaperRoll.isLow(state.stripsLeft, state.paperLowLevel))
+                            // 1.1.0: tapping "sisa kertas" opens "Atur kertas".
+                            StatCard(
+                                if (paper) label + "\n" + stringResource(R.string.p11_spare_line, state.spareRolls) else label, value, icon, warn, Modifier.weight(1f),
+                                onClick = if (paper) onPaper else null,
+                            )
                         }
                     }
                 }
             }
         }
+        if (state.spareLow) Text(if (state.spareRolls <= 0) stringResource(R.string.g11_soft_no_spare) else stringResource(R.string.p11_spare_warning, state.spareRolls), style = MaterialTheme.typography.bodyMedium, color = scheme.primary)
+        state.printerLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.primary) }
         PillButton(stringResource(R.string.v1_start_booth), onStart, Modifier.fillMaxWidth().heightIn(min = 72.dp), kind = PillKind.Red, icon = Icons.Rounded.CameraAlt, arrow = true, enabled = state.eventName != null)
-        ReadinessCard(state.readiness, onReadiness)
+        ReadinessCard(state.readiness, state.eventReadiness, onReadiness)
+        if (state.softWarnings.isNotEmpty()) SoftWarningsCard(state.softWarnings)
         Row(horizontalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
             TextButton(onClick = onMedia) { Icon(Icons.Rounded.PhotoLibrary, null); Text(stringResource(R.string.media_event_list), modifier = Modifier.padding(start = BoothSpace.xs)) }
             TextButton(onClick = onSlideshow) { Icon(Icons.Rounded.Slideshow, null); Text(stringResource(R.string.display_start_slideshow), modifier = Modifier.padding(start = BoothSpace.xs)) }
@@ -255,22 +340,26 @@ fun DashboardContent(
 }
 
 @Composable
-private fun StatCard(label: String, value: String, icon: ImageVector, warn: Boolean, modifier: Modifier = Modifier) {
+private fun StatCard(label: String, value: String, icon: ImageVector, warn: Boolean, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        modifier.clip(BoothTheme.shapes.cardSmall).background(if (warn) BoothTheme.colors.problemSoft else scheme.surfaceVariant).padding(BoothSpace.s),
+        modifier.clip(BoothTheme.shapes.cardSmall).background(if (warn) BoothTheme.colors.problemSoft else scheme.surfaceVariant)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(BoothSpace.s),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(icon, null, tint = scheme.primary, modifier = Modifier.size(20.dp))
         Text(value, style = MaterialTheme.typography.titleLarge, color = if (warn) scheme.primary else scheme.onSurface, maxLines = 1)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 3)
     }
 }
 
 @Composable
-private fun ReadinessCard(rows: List<ReadyRow>?, onOpen: () -> Unit) {
+private fun ReadinessCard(rows: List<ReadyRow>?, eventRows: List<EventRow>, onOpen: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val bad = rows?.filter { !it.ok }.orEmpty()
+    // The shared count (same as Cek kesiapan and the mulai booth dialog); optional items never count.
+    val sum = rows?.let { readySummary(it, eventRows) }
+    val bad = eventRows.filter { it.state.isProblem }.map { stringResource(eventCheckTitle(it.check)) + " — " + it.detail } +
+        rows?.filter { !it.ok }.orEmpty().map { stringResource(readyTitle(it.check)) + " — " + it.detail }
     Column(
         Modifier.fillMaxWidth().clip(BoothTheme.shapes.cardSmall)
             .background(if (rows != null && bad.isEmpty()) BoothTheme.colors.okSoft else if (rows == null) scheme.surfaceVariant else BoothTheme.colors.problemSoft)
@@ -283,13 +372,13 @@ private fun ReadinessCard(rows: List<ReadyRow>?, onOpen: () -> Unit) {
                 when {
                     rows == null -> stringResource(R.string.v1_checking)
                     bad.isEmpty() -> stringResource(R.string.v1_ready_all_ok)
-                    else -> stringResource(R.string.v1_ready_n_problems, bad.size, rows.size)
+                    else -> stringResource(R.string.v1_ready_n_problems, sum!!.problems, sum.total)
                 },
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
             )
             Text(stringResource(R.string.v1_ready_open), color = scheme.primary, style = MaterialTheme.typography.labelLarge)
         }
-        bad.forEach { Text("•  " + stringResource(readyTitle(it.check)) + " — " + it.detail, style = MaterialTheme.typography.bodySmall, color = scheme.primary) }
+        bad.forEach { Text("•  " + it, style = MaterialTheme.typography.bodySmall, color = scheme.primary) }
     }
 }
 

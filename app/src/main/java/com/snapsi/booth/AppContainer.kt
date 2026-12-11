@@ -75,6 +75,8 @@ class AppContainer(val app: Application) {
     val reports by lazy { com.snapsi.booth.data.repo.ReportRepository(db) }
     /** Round D5 end-of-event backup. */
     val backups by lazy { com.snapsi.booth.data.repo.BackupRepository(this) }
+    /** 1.1.0 in-app updater (GitHub Releases). */
+    val updates by lazy { com.snapsi.booth.update.UpdateManager(app, this) }
     /** V1 readiness check (dashboard + "cek kesiapan booth"). */
     val readiness by lazy { com.snapsi.booth.data.repo.ReadinessChecker(app, this) }
     val processor by lazy {
@@ -94,6 +96,9 @@ class AppContainer(val app: Application) {
     fun onAppStart() {
         appScope.launch { runCatching { layouts.ensureBuiltIns() }.onFailure { AppLog.e("App", "Built-in layouts", it) } }
         printQueue.start(appScope)
+        // 1.1.0: old update downloads go; check for an update.
+        updates.housekeeping()
+        updates.checkIfDue()
         ProcessLifecycleOwner.get().lifecycle.addObserver(LifecycleEventObserver { _, e ->
             when (e) {
                 Lifecycle.Event.ON_STOP -> share.onAppBackground()
@@ -101,6 +106,14 @@ class AppContainer(val app: Application) {
                 else -> Unit
             }
         })
+    }
+
+    /**
+     * 1.1.0 (D158) "mulai booth": open the printer link in the background (never blocks the start) and keep it
+     * until the event ends — closeEvent, deleting the active event, reset, or staff "Putuskan".
+     */
+    fun onBoothStart() {
+        appScope.launch { runCatching { printQueue.openForBooth() }.onFailure { AppLog.e("Printer", "Booth start connect", it) } }
     }
 
     /** The welcome screen of an event opened (F01 warm-up, D63): start the server, connect the printer. */
@@ -220,6 +233,13 @@ class AppContainer(val app: Application) {
     /** The payment provider for the event (Round C): Mode A static QRIS now; a gateway can be plugged in here. */
     fun paymentProvider(event: Event): com.snapsi.booth.core.payment.PaymentProvider =
         com.snapsi.booth.core.payment.StaticQrisProvider({ qrisPayload() }, event.config.payment.embedAmount)
+
+    /** 1.1.0 "Siapkan acara": the facts the guide and the "Acara" readiness group need for [event]. */
+    suspend fun setupFacts(event: Event): com.snapsi.booth.core.setup.SetupFacts = com.snapsi.booth.core.setup.SetupFacts(
+        name = event.name,
+        layoutCount = runCatching { layouts.forEvent(event).size }.getOrDefault(0),
+        qrisValid = qrisPayload()?.let { Qris.validate(it) is QrisResult.Valid } == true,
+    )
 
     /** The merchant QRIS payload (decrypted), or null when not set up (F42 Mode A). */
     suspend fun qrisPayload(): String? = secrets.decrypt(settings.current().qrisSealed)

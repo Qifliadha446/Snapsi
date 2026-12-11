@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Snapsi 1.1.0: updater aplikasi (u11_*) dan pengaturan kertas/printer (p11_*). Bahasa Inggris di values/strings_v11.xml. -->
+<resources>
+    <!-- Updater: Pengaturan → Tentang -->
+    <string name="u11_section">Update aplikasi</string>
+    <string name="u11_current">Versi sekarang: %1$s (%2$d)</string>
+    <string name="u11_last_checked">Terakhir dicek: %1$s</string>
+    <string name="u11_never_checked">Belum pernah dicek</string>
+    <string name="u11_status_idle">Ketuk Cek update untuk mencari versi baru.</string>
+    <string name="u11_status_checking">Mengecek…</string>
+    <string name="u11_status_uptodate">Sudah versi terbaru</string>
+    <string name="u11_status_available">Update %1$s tersedia</string>
+    <string name="u11_status_downloading">Mengunduh… %1$d%%</string>
+    <string name="u11_status_ready">Update %1$s siap dipasang</string>
+    <string name="u11_status_installing">Memasang… Snapsi akan tertutup lalu terbuka lagi sendiri.</string>
+    <string name="u11_notes">Yang baru:</string>
+    <string name="u11_check">Cek update</string>
+    <string name="u11_update_now">Update sekarang</string>
+    <string name="u11_retry">Coba lagi</string>
+    <string name="u11_auto_check">Cek update otomatis</string>
+    <string name="u11_auto_check_help">Paling sering 6 jam sekali, saat aplikasi dibuka dan di dasbor. Wi-Fi booth tanpa internet tidak apa-apa: pengecekan dilewati saja.</string>
+    <string name="u11_auto_download">Download otomatis kalau ada update</string>
+    <string name="u11_auto_download_help">Update hanya diunduh. Pemasangan baru terjadi saat staf mengetuk Update sekarang.</string>
+    <string name="u11_verified_note">Setiap update dicek sebelum dipasang: ukuran, checksum SHA-256, nama aplikasi, versi, dan kunci tanda tangan yang sama dengan Snapsi ini.</string>
+
+    <!-- Kesalahan updater -->
+    <string name="u11_err_no_internet">Tidak ada koneksi internet. Coba lagi saat tablet terhubung ke internet.</string>
+    <string name="u11_err_feed_not_found">Info update tidak ditemukan di GitHub (belum ada rilis, atau repositori belum publik).</string>
+    <string name="u11_err_feed_invalid">Info update rusak. Hubungi pengembang.</string>
+    <string name="u11_err_download">Unduhan gagal. Coba lagi.</string>
+    <string name="u11_err_no_space">Penyimpanan tablet tidak cukup untuk update.</string>
+    <string name="u11_err_manual">Snapsi ini terlalu lama untuk diupdate dari aplikasi. Pasang versi terbaru secara manual (lihat panduan staf).</string>
+    <string name="u11_err_size">Ukuran file update tidak cocok. Update ditolak.</string>
+    <string name="u11_err_hash">Checksum SHA-256 file update tidak cocok. Update ditolak.</string>
+    <string name="u11_err_not_apk">File update bukan aplikasi Android yang valid. Update ditolak.</string>
+    <string name="u11_err_package">File update bukan Snapsi. Update ditolak.</string>
+    <string name="u11_err_not_newer">File update tidak lebih baru dari versi yang terpasang.</string>
+    <string name="u11_err_signature">File update ditandatangani dengan kunci yang berbeda dari Snapsi ini. Update ditolak demi keamanan.</string>
+    <string name="u11_err_install">Pemasangan gagal.</string>
+    <string name="u11_err_aborted">Pemasangan dibatalkan.</string>
+    <string name="u11_err_blocked">Android memblokir pemasangan.</string>
+    <string name="u11_err_conflict">Update bentrok dengan aplikasi yang terpasang (tanda tangan atau versi).</string>
+    <string name="u11_err_incompatible">Update tidak cocok untuk tablet ini.</string>
+    <string name="u11_err_invalid">File update rusak.</string>
+    <string name="u11_err_storage">Penyimpanan tidak cukup untuk memasang update.</string>
+
+    <!-- Updater: kalau belum boleh dipasang -->
+    <string name="u11_blocked_title">Belum bisa update sekarang</string>
+    <string name="u11_block_guest">Masih ada sesi tamu yang berjalan.</string>
+    <string name="u11_block_booth">Booth sedang berjalan. Hentikan booth dulu.</string>
+    <string name="u11_block_kiosk">Mode kios (sematkan layar) masih aktif. Keluar dari mode kios di Pengaturan → Kunci &amp; kios.</string>
+    <string name="u11_block_battery">Baterai di bawah 30%. Isi daya dulu atau colokkan charger.</string>
+    <string name="u11_block_printing">Masih ada cetakan di antrean. Tunggu sampai selesai.</string>
+    <string name="u11_unknown_title">Izinkan Snapsi memasang update</string>
+    <string name="u11_unknown_body">Sekali saja: Android perlu izin \"Instal aplikasi tidak dikenal\" untuk Snapsi. Ketuk Buka pengaturan, nyalakan Izinkan dari sumber ini, lalu kembali ke Snapsi. Update lanjut sendiri.</string>
+    <string name="u11_unknown_open">Buka pengaturan</string>
+    <string name="u11_confirm_title">Pasang update %1$s?</string>
+    <string name="u11_confirm_body">Snapsi akan tertutup sebentar lalu terbuka lagi. Acara, foto, tata letak, catatan, dan pengaturan tetap aman.</string>
+
+    <!-- Updater: dasbor dan notifikasi -->
+    <string name="u11_banner">Update %1$s tersedia</string>
+    <string name="u11_banner_button">Update</string>
+    <string name="u11_updated">Snapsi sudah diperbarui ke %1$s</string>
+    <string name="u11_channel">Update aplikasi</string>
+    <string name="u11_notif_title">Snapsi diperbarui ke %1$s</string>
+    <string name="u11_notif_body">Ketuk untuk membuka Snapsi.</string>
+
+    <!-- Kertas: "Atur kertas" -->
+    <string name="p11_open">Atur kertas</string>
+    <string name="p11_dialog_title">Atur kertas</string>
+    <string name="p11_strips_left">Sisa strip di rol ini</string>
+    <string name="p11_strips_left_help">Hitung atau perkirakan; penghitung lanjut dari angka ini. Paling banyak %1$d (satu rol penuh).</string>
+    <string name="p11_spare">Stok rol cadangan</string>
+    <string name="p11_spare_help">Rol baru mengambil 1 dari stok ini.</string>
+    <string name="p11_roll_size">Ukuran rol</string>
+    <string name="p11_unit_meters">Meter</string>
+    <string name="p11_unit_strips">Strip per rol</string>
+    <string name="p11_roll_strips">Strip per rol</string>
+    <string name="p11_low_level">Batas peringatan kertas</string>
+    <string name="p11_low_level_help">Dasbor memberi peringatan di bawah jumlah strip ini.</string>
+    <string name="p11_strip_unit">strip</string>
+    <string name="p11_rolls_unit">rol</string>
+    <string name="p11_save">Simpan</string>
+    <string name="p11_strips_left_count">Kertas: kira-kira sisa %1$d strip (rol berisi %2$d strip)</string>
+    <string name="p11_spare_line">Rol cadangan: %1$d</string>
+    <string name="p11_spare_warning">Rol cadangan tinggal %1$d dan kertas hampir habis. Siapkan rol baru.</string>
+
+    <!-- Preset printer -->
+    <string name="p11_presets">Preset printer</string>
+    <string name="p11_presets_help">Preset mengisi lebar kertas, pemotong, dan kecepatan kirim. Coba \"pelan\" kalau cetakan berhenti di tengah.</string>
+    <string name="p11_preset_std">80 mm standar</string>
+    <string name="p11_preset_slow">80 mm pelan (printer murah/lama)</string>
+    <string name="p11_preset_58">58 mm</string>
+    <string name="p11_preset_custom">Kustom</string>
+    <string name="p11_preset_save">Simpan pengaturan sekarang sebagai preset</string>
+    <string name="p11_preset_name">Nama preset (mis. model printer)</string>
+    <string name="p11_preset_full">Sudah ada 5 preset. Hapus satu dulu.</string>
+    <string name="p11_preset_saved">Preset disimpan.</string>
+    <string name="p11_preset_delete">Hapus preset %1$s</string>
+
+    <!-- Kepekatan cetak -->
+    <string name="p11_darkness">Kepekatan cetak: %1$s</string>
+    <string name="p11_darkness_help">Geser ke + kalau cetakan terlalu pucat, ke − kalau terlalu gelap. Kecerahan diatur otomatis, jadi slider di bawah hanya untuk penyesuaian halus.</string>
+    <string name="p11_heat">Kirim pengaturan panas ke printer (tidak semua printer mendukung)</string>
+    <string name="p11_heat_help">Mengirim perintah panas ESC 7, mengikuti kepekatan, sebelum setiap cetakan. Banyak printer mengabaikannya; matikan kalau hasilnya aneh.</string>
+
+    <!-- Sambungan printer (D158) -->
+    <string name="p11_link_failed">Printer tidak tersambung. Pastikan printer menyala dan dekat; cetakan akan mencoba lagi sendiri.</string>
+    <string name="p11_link_help">\"Mulai booth\" menyambungkan printer dan menjaga sambungannya sampai acara selesai (Selesai acara) atau Anda ketuk Putuskan.</string>
+
+    <!-- Tombol cepat -->
+    <string name="p11_quick">Tombol cepat</string>
+    <string name="p11_quick_help">Dikirim lewat antrean cetak; tidak bisa dipakai saat sedang mencetak.</string>
+    <string name="p11_feed">Dorong kertas</string>
+    <string name="p11_cut">Potong</string>
+    <string name="p11_done">Selesai.</string>
+
+    <!-- Batas cetak per sesi -->
+    <string name="p11_limits">Batas cetak per sesi</string>
+    <string name="p11_max_extra">Maks cetak tambahan per sesi</string>
+    <string name="p11_max_extra_help">Cetakan berbayar atau voucher di luar paket. 0 = tanpa batas.</string>
+    <string name="p11_max_staff">Maks cetak ulang staf per sesi</string>
+    <string name="p11_max_staff_help">Cetak ulang gratis oleh staf (cetak ulang strip terakhir, cetak staf). 0 = tanpa batas.</string>
+    <string name="p11_staff_limit_plain">Batas cetak ulang staf untuk sesi ini sudah tercapai (Pengaturan → Printer → Batas cetak per sesi).</string>
+    <string name="p11_extra_limit">Batas cetak tambahan untuk sesi ini sudah tercapai.</string>
+    <string name="p11_staff_limit">Batas cetak ulang staf untuk sesi ini sudah tercapai (maks %1$d).</string>
+
+    <!-- Peringatan ringan kesiapan -->
+    <string name="p11_soft_title">Perhatian</string>
+    <string name="p11_soft_spare">Rol cadangan menipis (sisa %1$d) dan kertas hampir habis.</string>
+</resources>

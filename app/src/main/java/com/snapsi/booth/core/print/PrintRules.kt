@@ -22,7 +22,55 @@ object RetryPolicy {
 
 /** Print limits (F32 Limits, F19 settings, D38, D53). */
 object PrintLimits {
-    enum class Verdict { ALLOWED, EVENT_LIMIT, GUEST_LIMIT }
+    enum class Verdict { ALLOWED, EVENT_LIMIT, GUEST_LIMIT, EXTRA_LIMIT, STAFF_LIMIT }
+
+    /** 1.1.0 defaults: "Maks cetak tambahan per sesi" and "Maks cetak ulang staf per sesi" (0 = no limit). */
+    const val DEFAULT_MAX_EXTRA = 3
+    const val DEFAULT_MAX_STAFF_REPRINTS = 2
+
+    /**
+     * Extra prints ("cetak tambahan") are the guest's sheets beyond the session's base allowance (the package prints
+     * or the event's copies per guest), i.e. the paid / voucher copies.
+     */
+    fun extraUsed(guestSheets: Int, baseAllowance: Int): Int = (guestSheets - baseAllowance).coerceAtLeast(0)
+
+    /** Extra prints this session may still get; [Int.MAX_VALUE] when [maxExtra] is 0 (no limit). */
+    fun extrasLeft(guestSheets: Int, baseAllowance: Int, maxExtra: Int): Int =
+        if (maxExtra <= 0) Int.MAX_VALUE else (maxExtra - extraUsed(guestSheets, baseAllowance)).coerceAtLeast(0)
+
+    /** May the guest print [copies] more without going over the extra-print limit? */
+    fun extraAllowed(copies: Int, guestSheets: Int, baseAllowance: Int, maxExtra: Int): Boolean =
+        maxExtra <= 0 || extraUsed(guestSheets + copies, baseAllowance) <= maxExtra
+
+    /** Staff reprints of a session ([staffSheets] already printed or queued by staff); 0 = no limit. */
+    fun staffReprintAllowed(copies: Int, staffSheets: Int, maxStaff: Int): Boolean =
+        maxStaff <= 0 || staffSheets + copies <= maxStaff
+
+    /**
+     * All 1.1.0 checks for one request. Staff prints ([staff] = true) skip the guest limits but count against
+     * [maxStaff]; guest/system prints get [check] plus the extra-print limit. The event limit applies to both.
+     */
+    fun checkAll(
+        copies: Int,
+        staff: Boolean,
+        eventSheets: Int,
+        guestSheets: Int,
+        staffSheets: Int,
+        baseAllowance: Int,
+        guestAllowance: Int,
+        limitEvent: Boolean,
+        maxPrintsPerEvent: Int,
+        maxExtra: Int,
+        maxStaff: Int,
+    ): Verdict {
+        if (staff) {
+            if (!staffReprintAllowed(copies, staffSheets, maxStaff)) return Verdict.STAFF_LIMIT
+            return check(copies, eventSheets, 0, Int.MAX_VALUE, limitEvent, maxPrintsPerEvent)
+        }
+        val v = check(copies, eventSheets, guestSheets, guestAllowance, limitEvent, maxPrintsPerEvent)
+        if (v != Verdict.ALLOWED) return v
+        return if (extraAllowed(copies, guestSheets, baseAllowance, maxExtra)) Verdict.ALLOWED else Verdict.EXTRA_LIMIT
+    }
 
     /**
      * @param eventSheets sheets already printed or reserved (pending/in progress) for the event
