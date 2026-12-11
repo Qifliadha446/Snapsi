@@ -184,7 +184,9 @@ fun SetupScreen(nav: NavHostController, eventId: String, startKey: String, fresh
                 onCloseEditor = { editing = false; qrisTick++ },
                 onBack = if (index > 0 || fresh) ({ back() }) else null,
                 onSkip = if (!EventSetup.isRequired(step, c)) ({ skip() }) else null,
-                onNext = { confirmAndNext() },
+                // "Pakai ini" confirms and goes on; "Lanjut" only appears once the step is confirmed, and just moves on.
+                onNext = { next(step)?.let { goTo(it) } },
+                confirmed = EventSetup.status(step, c, f) == com.snapsi.booth.core.setup.StepStatus.DONE,
                 preview = stepPreview(step, e, layouts, qris != null, onTestQr = { testQr = true }),
                 editor = { StepEditor(step, e, nav) },
                 modifier = m,
@@ -217,7 +219,8 @@ internal fun stepLines(
             stringResource(R.string.g11_line_date, EventDates.label(c.date, LocalConfiguration.current.locales[0]) ?: stringResource(R.string.v1_event_date_none)),
             c.location.takeIf { it.isNotBlank() }?.let { stringResource(R.string.g11_line_location, it) },
         )
-        SetupStep.LAYOUTS -> listOf(stringResource(R.string.g11_layouts_count, layouts.size)) + layouts.map { "•  " + it.name }
+        // The names are shown under the large previews.
+        SetupStep.LAYOUTS -> listOf(stringResource(R.string.g11_layouts_count, layouts.size))
         SetupStep.TEXTS -> listOf(
             stringResource(R.string.g11_line_title, c.texts.eventTitle.ifBlank { f.name }),
             stringResource(R.string.g11_line_couple, c.texts.coupleNames.ifBlank { dash }),
@@ -283,10 +286,11 @@ private fun stepPreview(s: SetupStep, e: Event, layouts: List<LayoutEntity>, qri
     val scope = rememberCoroutineScope()
     val c = e.config
     return when (s) {
+        // Large previews with the name under each (2 per row on tablets, swipeable on phones).
         SetupStep.LAYOUTS -> if (layouts.isEmpty()) null else ({
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                layouts.forEach { l -> AsyncThumb(l.thumbPath, Modifier.height(140.dp).aspectRatio(l.width.toFloat() / l.height.coerceAtLeast(1)), ContentScale.Fit) }
-            }
+            LayoutPreviews(layouts.map { l ->
+                LayoutPreview(l.name, l.width.toFloat() / l.height.coerceAtLeast(1)) { m -> AsyncThumb(l.thumbPath, m, ContentScale.Fit, maxPx = 1200) }
+            })
         })
         SetupStep.PACKAGES -> ({
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

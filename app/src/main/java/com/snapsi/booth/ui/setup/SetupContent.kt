@@ -4,7 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -40,8 +44,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.snapsi.booth.R
 import com.snapsi.booth.core.setup.SetupStep
 import com.snapsi.booth.core.setup.StepStatus
@@ -93,23 +101,43 @@ private fun StepHeader(index: Int, total: Int, title: String, tag: String?) {
     LinearProgressIndicator(progress = { index.toFloat() / total }, modifier = Modifier.fillMaxWidth().padding(horizontal = BoothSpace.safe))
 }
 
-/** Bottom bar: Kembali · (Lewati) · Lanjut. */
+/** Too narrow for buttons side by side: [width] below [base] at normal text size (grows with the font scale). */
 @Composable
-private fun StepBottomBar(onBack: (() -> Unit)?, onSkip: (() -> Unit)?, nextLabel: String, onNext: () -> Unit, nextEnabled: Boolean = true) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = BoothSpace.safe, vertical = BoothSpace.s),
-        horizontalArrangement = Arrangement.spacedBy(BoothSpace.s), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (onBack != null) TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back)) }
-        Box(Modifier.weight(1f))
-        if (onSkip != null) TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v1_wizard_skip)) }
-        PillButton(nextLabel, onNext, kind = PillKind.Red, arrow = true, enabled = nextEnabled)
+private fun isNarrow(width: Dp, base: Dp): Boolean = width < base * LocalDensity.current.fontScale
+
+/**
+ * Bottom bar: Kembali · (Lewati) · (Lanjut / Simpan & cek kesiapan). [onNext] null = no forward button (the step's
+ * own "Pakai ini" goes on). Narrow screens put the forward button full width above the others.
+ */
+@Composable
+private fun StepBottomBar(onBack: (() -> Unit)?, onSkip: (() -> Unit)?, nextLabel: String, onNext: (() -> Unit)?) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = BoothSpace.safe, vertical = BoothSpace.s)) {
+        val narrow = isNarrow(maxWidth, 420.dp)
+        val back: @Composable () -> Unit = { if (onBack != null) TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back)) } }
+        val skip: @Composable () -> Unit = { if (onSkip != null) TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v1_wizard_skip)) } }
+        if (narrow && onNext != null) {
+            Column(verticalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
+                PillButton(nextLabel, onNext, Modifier.fillMaxWidth(), kind = PillKind.Red, arrow = true)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { back(); Box(Modifier.weight(1f)); skip() }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(BoothSpace.s), verticalAlignment = Alignment.CenterVertically) {
+                back()
+                Box(Modifier.weight(1f))
+                skip()
+                if (onNext != null) PillButton(nextLabel, onNext, kind = PillKind.Red, arrow = true)
+            }
+        }
     }
 }
 
 /**
  * One guide step (screenshot-tested): the CURRENT value with a big "Pakai ini" and "Ubah", or — while [editing] —
  * the existing editor inline. [problem] is the red reason a required step can't go on yet.
+ *
+ * One action per step: "Pakai ini" confirms AND goes on, so there is no bottom "Lanjut" until the step is
+ * [confirmed]; then the card shows "✓ sudah dipakai" + "Ubah" and the bottom bar only "Lanjut" ([onNext]).
+ * [onSkip] (optional steps) is shown only while the step isn't confirmed.
  */
 @Composable
 fun SetupStepContent(
@@ -129,6 +157,7 @@ fun SetupStepContent(
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
     preview: (@Composable ColumnScope.() -> Unit)? = null,
+    confirmed: Boolean = false,
     editor: @Composable () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -155,17 +184,17 @@ fun SetupStepContent(
                     verticalArrangement = Arrangement.spacedBy(BoothSpace.s),
                 ) {
                     Text(help, style = MaterialTheme.typography.bodyLarge)
-                    CurrentValueCard(current, problem, onUse, onEdit, preview)
+                    CurrentValueCard(current, problem, confirmed, onUse, onEdit, preview)
                 }
             }
         }
-        StepBottomBar(onBack, onSkip, stringResource(R.string.next), onNext)
+        StepBottomBar(onBack, if (confirmed) null else onSkip, stringResource(R.string.next), if (confirmed) onNext else null)
     }
 }
 
-/** "Sekarang": the step's current value, a big "Pakai ini" and "Ubah". */
+/** "Sekarang": the step's current value, a big "Pakai ini" and "Ubah" (side by side, or stacked full width when narrow). */
 @Composable
-private fun CurrentValueCard(lines: List<String>, problem: String?, onUse: () -> Unit, onEdit: () -> Unit, preview: (@Composable ColumnScope.() -> Unit)?) {
+private fun CurrentValueCard(lines: List<String>, problem: String?, confirmed: Boolean, onUse: () -> Unit, onEdit: () -> Unit, preview: (@Composable ColumnScope.() -> Unit)?) {
     val scheme = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth().clip(BoothTheme.shapes.card).background(scheme.surface)
@@ -176,12 +205,61 @@ private fun CurrentValueCard(lines: List<String>, problem: String?, onUse: () ->
         lines.forEach { Text(it, style = MaterialTheme.typography.titleMedium) }
         preview?.invoke(this)
         problem?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.primary) }
-        Row(
-            Modifier.fillMaxWidth().padding(top = BoothSpace.xs),
-            horizontalArrangement = Arrangement.spacedBy(BoothSpace.s), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PillButton(stringResource(R.string.g11_use), onUse, Modifier.weight(1f), kind = PillKind.Red, icon = Icons.Rounded.Check, enabled = problem == null)
-            PillButton(stringResource(R.string.g11_change), onEdit, kind = PillKind.OutlineRed, icon = Icons.Rounded.Tune)
+        if (confirmed) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
+            Icon(Icons.Rounded.Check, null, tint = BoothTheme.colors.success)
+            Text(stringResource(R.string.g11_confirmed), style = MaterialTheme.typography.titleMedium, color = BoothTheme.colors.success)
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = BoothSpace.xs)) {
+            val use: @Composable (Modifier) -> Unit = { m -> PillButton(stringResource(R.string.g11_use), onUse, m, kind = PillKind.Red, icon = Icons.Rounded.Check, enabled = problem == null) }
+            val change: @Composable (Modifier) -> Unit = { m -> PillButton(stringResource(R.string.g11_change), onEdit, m, kind = PillKind.OutlineRed, icon = Icons.Rounded.Tune) }
+            when {
+                confirmed -> change(Modifier)
+                // Narrow (small phone, large text): stack full width instead of squeezing "Pakai ini".
+                isNarrow(maxWidth, 360.dp) -> Column(verticalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
+                    use(Modifier.fillMaxWidth())
+                    change(Modifier.fillMaxWidth())
+                }
+                else -> Row(horizontalArrangement = Arrangement.spacedBy(BoothSpace.s), verticalAlignment = Alignment.CenterVertically) {
+                    use(Modifier.weight(1f))
+                    change(Modifier)
+                }
+            }
+        }
+    }
+}
+
+/** One chosen layout for step 2: its name, width/height and how to draw it (thumbnail file, or a bitmap in tests). */
+class LayoutPreview(val name: String, val aspect: Float, val image: @Composable (Modifier) -> Unit)
+
+/**
+ * Step 2: the chosen layouts as large previews with the name under each — 2 per row on wide screens, a swipeable
+ * row on phones. Tall strips are capped in height and centred in their cell.
+ */
+@Composable
+fun LayoutPreviews(items: List<LayoutPreview>, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val gap = BoothSpace.s
+        val wide = maxWidth >= 480.dp
+        val maxH = if (wide) 460.dp else 300.dp
+        val cell: @Composable (LayoutPreview) -> Unit = { p ->
+            val a = p.aspect.coerceIn(0.2f, 3f)
+            // Phones: each cell as wide as its picture (min 160 dp for the name), so "Pakai ini" stays close.
+            val cellW = if (wide) (maxWidth - gap) / 2 else (maxH * a).coerceIn(160.dp, maxWidth * 0.72f)
+            Column(Modifier.width(cellW), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
+                Box(
+                    Modifier.fillMaxWidth().height(min(cellW / a, maxH)).clip(BoothTheme.shapes.cardSmall)
+                        .background(MaterialTheme.colorScheme.surfaceVariant).padding(BoothSpace.xs),
+                    contentAlignment = Alignment.Center,
+                ) { p.image(Modifier.fillMaxSize()) }
+                Text(p.name, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 2)
+            }
+        }
+        if (wide) {
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                items.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) { row.forEach { cell(it) } } }
+            }
+        } else {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(gap)) { items.forEach { cell(it) } }
         }
     }
 }
@@ -275,6 +353,10 @@ fun SetupSummaryContent(
     }
 }
 
+/**
+ * Summary row, with the same colours as Cek kesiapan ([com.snapsi.booth.core.readiness.CheckState]): done and
+ * skipped are green, an optional step not looked at is neutral grey "opsional", only a required step is red.
+ */
 @Composable
 private fun SummaryRowCard(number: Int, r: SummaryRow, onClick: () -> Unit) {
     val c = BoothTheme.colors
@@ -282,24 +364,33 @@ private fun SummaryRowCard(number: Int, r: SummaryRow, onClick: () -> Unit) {
     val missing = r.status == StepStatus.MISSING
     val (icon, tint, label) = when (r.status) {
         StepStatus.DONE -> Triple(Icons.Rounded.Check, c.success, stringResource(R.string.g11_status_done))
-        StepStatus.SKIPPED -> Triple(Icons.Rounded.FastForward, scheme.outline, stringResource(R.string.g11_status_skipped))
+        StepStatus.SKIPPED -> Triple(Icons.Rounded.FastForward, c.success, stringResource(R.string.g11_status_skipped))
         StepStatus.MISSING -> Triple(Icons.Rounded.PriorityHigh, scheme.primary, stringResource(R.string.g11_status_missing))
         StepStatus.TODO -> Triple(Icons.Rounded.RadioButtonUnchecked, scheme.outline, stringResource(R.string.g11_status_todo))
     }
-    Row(
+    val labelColor = when (r.status) {
+        StepStatus.MISSING -> scheme.primary
+        StepStatus.DONE, StepStatus.SKIPPED -> c.success
+        StepStatus.TODO -> scheme.onSurfaceVariant
+    }
+    BoxWithConstraints(
         Modifier.fillMaxWidth().clip(BoothTheme.shapes.cardSmall).background(if (missing) c.problemSoft else scheme.surface)
             .then(if (missing) Modifier else Modifier.border(1.dp, scheme.outlineVariant, BoothTheme.shapes.cardSmall))
             .clickable(onClick = onClick).padding(BoothSpace.s),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BoothSpace.s),
     ) {
-        Box(Modifier.size(36.dp).clip(BoothTheme.shapes.round).background(tint), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = scheme.onPrimary, modifier = Modifier.size(20.dp))
+        // Narrow: the status goes under the title so the title keeps the width.
+        val narrow = isNarrow(maxWidth, 420.dp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BoothSpace.s)) {
+            Box(Modifier.size(36.dp).clip(BoothTheme.shapes.round).background(tint), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = scheme.onPrimary, modifier = Modifier.size(20.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text("$number. " + stringResource(stepTitle(r.step)), style = MaterialTheme.typography.titleMedium)
+                if (r.detail.isNotBlank()) Text(r.detail, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 2)
+                if (narrow) Text(label, style = MaterialTheme.typography.labelLarge, color = labelColor)
+            }
+            if (!narrow) Text(label, style = MaterialTheme.typography.labelLarge, color = labelColor)
         }
-        Column(Modifier.weight(1f)) {
-            Text("$number. " + stringResource(stepTitle(r.step)), style = MaterialTheme.typography.titleMedium)
-            if (r.detail.isNotBlank()) Text(r.detail, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 2)
-        }
-        Text(label, style = MaterialTheme.typography.labelLarge, color = if (missing) scheme.primary else scheme.onSurfaceVariant)
     }
 }
 
@@ -308,23 +399,30 @@ private fun SummaryRowCard(number: Int, r: SummaryRow, onClick: () -> Unit) {
 fun SetupProgressCard(done: Int, total: Int, complete: Boolean, missing: String?, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val c = BoothTheme.colors
     val scheme = MaterialTheme.colorScheme
-    Row(
+    BoxWithConstraints(
         modifier.fillMaxWidth().clip(BoothTheme.shapes.cardSmall).background(if (complete) scheme.surface else c.problemSoft)
             .border(1.dp, if (complete) c.success else scheme.primary, BoothTheme.shapes.cardSmall).padding(BoothSpace.s),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BoothSpace.s),
     ) {
-        Box(Modifier.size(40.dp).clip(BoothTheme.shapes.round).background(if (complete) c.success else scheme.primary), contentAlignment = Alignment.Center) {
-            Icon(if (complete) Icons.Rounded.Check else Icons.Rounded.Tune, null, tint = scheme.onPrimary)
+        // Narrow: "Lanjutkan setup" goes under the text so the text keeps the full width.
+        val narrow = isNarrow(maxWidth, 480.dp)
+        val button: @Composable () -> Unit = {
+            TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(if (done < total) R.string.g11_card_continue else R.string.g11_setup_open))
+            }
         }
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.g11_card_title, done, total), style = MaterialTheme.typography.titleMedium)
-            Text(
-                if (complete) stringResource(R.string.g11_card_ok) else stringResource(R.string.g11_card_missing, missing.orEmpty()),
-                style = MaterialTheme.typography.bodyMedium, color = if (complete) scheme.onSurfaceVariant else scheme.primary,
-            )
-        }
-        TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(stringResource(if (done < total) R.string.g11_card_continue else R.string.g11_setup_open))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BoothSpace.s)) {
+            Box(Modifier.size(40.dp).clip(BoothTheme.shapes.round).background(if (complete) c.success else scheme.primary), contentAlignment = Alignment.Center) {
+                Icon(if (complete) Icons.Rounded.Check else Icons.Rounded.Tune, null, tint = scheme.onPrimary)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.g11_card_title, done, total), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (complete) stringResource(R.string.g11_card_ok) else stringResource(R.string.g11_card_missing, missing.orEmpty()),
+                    style = MaterialTheme.typography.bodyMedium, color = if (complete) scheme.onSurfaceVariant else scheme.primary,
+                )
+                if (narrow) button()
+            }
+            if (!narrow) button()
         }
     }
 }
