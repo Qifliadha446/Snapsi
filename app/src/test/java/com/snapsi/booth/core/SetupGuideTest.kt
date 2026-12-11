@@ -13,7 +13,9 @@ import com.snapsi.booth.core.event.SoundConfig
 import com.snapsi.booth.core.event.StripTexts
 import com.snapsi.booth.core.event.SurveyConfig
 import com.snapsi.booth.core.event.SurveyQuestion
+import com.snapsi.booth.core.readiness.CheckState
 import com.snapsi.booth.core.readiness.EventCheck
+import com.snapsi.booth.core.readiness.SoftWarning
 import com.snapsi.booth.core.readiness.ReadinessInput
 import com.snapsi.booth.core.readiness.Readiness
 import com.snapsi.booth.core.readiness.ReadyCheck
@@ -156,50 +158,79 @@ class SetupGuideTest {
         now = 1, zone = ZoneId.of("UTC"), spareRolls = 2, paperWarnAt = 15,
     )
 
-    @Test fun eventGroupChecks() {
-        val items = Readiness.evaluateEvent(fresh, good).associate { it.check to it.ok }
-        assertEquals(listOf(EventCheck.NAME, EventCheck.LAYOUTS, EventCheck.PACKAGES, EventCheck.QRIS, EventCheck.IDLE, EventCheck.SURVEY), Readiness.evaluateEvent(fresh, good).map { it.check })
-        assertTrue(items[EventCheck.NAME]!!)
-        assertTrue(items[EventCheck.LAYOUTS]!!)
-        assertFalse(items[EventCheck.PACKAGES]!!) // a choice must be made
-        assertTrue(items[EventCheck.QRIS]!!) // free event
-        assertFalse(items[EventCheck.IDLE]!!)
-        assertFalse(items[EventCheck.SURVEY]!!)
-        val done = EventSetup.skip(EventSetup.confirm(confirmAll(paid, SetupStep.PACKAGES), SetupStep.IDLE), SetupStep.SURVEY)
-        val after = Readiness.evaluateEvent(done, good).associate { it.check to it.ok }
-        assertTrue(after[EventCheck.PACKAGES]!!)
-        assertFalse(after[EventCheck.QRIS]!!) // paid without QRIS
-        assertTrue(after[EventCheck.IDLE]!!)
-        assertTrue(after[EventCheck.SURVEY]!!) // skipped counts
-        assertTrue(Readiness.evaluateEvent(done, good.copy(qrisValid = true)).all { it.ok })
+    @Test fun eventGroupUsesTheGuideStatesAndOnlyRequiredItemsAreRed() {
+        assertEquals(EventCheck.entries, Readiness.evaluateEvent(fresh, good).map { it.check })
+        // A new event: required steps not confirmed yet are red, optional ones neutral, free event's QRIS fine.
+        val s = Readiness.evaluateEvent(fresh, good).associate { it.check to it.state }
+        assertEquals(CheckState.PROBLEM, s[EventCheck.NAME])
+        assertEquals(CheckState.PROBLEM, s[EventCheck.LAYOUTS])
+        assertEquals(CheckState.PROBLEM, s[EventCheck.PACKAGES])
+        assertEquals(CheckState.OK, s[EventCheck.QRIS])
+        assertEquals(CheckState.OPTIONAL, s[EventCheck.IDLE])
+        assertEquals(CheckState.OPTIONAL, s[EventCheck.SURVEY])
+        // Confirmed + skipped: skipped counts as done (green, not a problem).
+        val done = EventSetup.skip(confirmAll(paid, SetupStep.NAME, SetupStep.LAYOUTS, SetupStep.PACKAGES, SetupStep.IDLE), SetupStep.SURVEY)
+        val after = Readiness.evaluateEvent(done, good).associate { it.check to it.state }
+        assertEquals(CheckState.OK, after[EventCheck.NAME])
+        assertEquals(CheckState.OK, after[EventCheck.IDLE])
+        assertEquals(CheckState.SKIPPED, after[EventCheck.SURVEY])
+        assertEquals(CheckState.PROBLEM, after[EventCheck.QRIS]) // paid, payment step not done
+        val withQris = EventSetup.confirm(done, SetupStep.PAYMENT)
+        assertTrue(Readiness.evaluateEvent(withQris, good.copy(qrisValid = true)).none { it.state.isProblem })
+        assertEquals(CheckState.PROBLEM, Readiness.evaluateEvent(withQris, good).first { it.check == EventCheck.QRIS }.state)
+        // Optional items can never be red, whatever their state.
+        for (c in listOf(fresh, done, withQris, EventConfig())) for (f in listOf(good, good.copy(name = "", layoutCount = 0))) {
+            assertTrue(Readiness.evaluateEvent(c, f).filter { !it.check.required }.none { it.state.isProblem })
+        }
     }
 
-    @Test fun onlyRequiredItemsBlockTheStart() {
+    @Test fun oneSharedCountForEveryView() {
         val deviceOk = Readiness.evaluate(device)
         assertTrue(deviceOk.all { it.ok })
-        // Optional idle/survey red, required fine → no blocker.
-        val c = confirmAll(fresh, SetupStep.PACKAGES)
-        assertTrue(Readiness.startBlockers(deviceOk, Readiness.evaluateEvent(c, good)).isEmpty)
-        // Required red: name and packages.
-        val b = Readiness.startBlockers(deviceOk, Readiness.evaluateEvent(fresh, good.copy(name = "Snapsi x")))
-        assertEquals(listOf(EventCheck.NAME, EventCheck.PACKAGES), b.event)
-        assertTrue(b.device.isEmpty())
-        // Device problems block as before.
+        // Optional idle/survey untouched → nothing to fix, nothing blocks.
+        val c = confirmAll(fresh, SetupStep.NAME, SetupStep.LAYOUTS, SetupStep.PACKAGES)
+        val clean = Readiness.summary(deviceOk, Readiness.evaluateEvent(c, good))
+        assertTrue(clean.isEmpty)
+        assertEquals(0, clean.problems)
+        assertEquals(13, clean.total) // 7 device + 6 event rows
+        // Red required items: listed in order, counted with red device checks.
         val noPrinter = Readiness.evaluate(device.copy(printerConnected = false))
-        assertEquals(listOf(ReadyCheck.PRINTER), Readiness.startBlockers(noPrinter, Readiness.evaluateEvent(c, good)).device)
-        assertFalse(EventCheck.IDLE.required)
-        assertFalse(EventCheck.SURVEY.required)
+        val sum = Readiness.summary(noPrinter, Readiness.evaluateEvent(fresh, good.copy(name = "Snapsi x")))
+        assertEquals(listOf(EventCheck.NAME, EventCheck.LAYOUTS, EventCheck.PACKAGES), sum.event)
+        assertEquals(listOf(ReadyCheck.PRINTER), sum.device)
+        assertEquals(4, sum.problems)
+        assertEquals(13, sum.total)
     }
 
-    @Test fun paperCheckNeedsStripsAboveTheWarningLevelAndASpareRoll() {
+    @Test fun readinessProblemsMatchTheGuidesMissingSteps() {
+        val configs = listOf(
+            fresh, paid, EventConfig(), confirmAll(fresh, SetupStep.NAME, SetupStep.LAYOUTS),
+            EventSetup.skip(confirmAll(paid, SetupStep.NAME, SetupStep.LAYOUTS, SetupStep.PACKAGES, SetupStep.PAYMENT), SetupStep.IDLE),
+        )
+        val facts = listOf(good, good.copy(qrisValid = true), good.copy(name = "", layoutCount = 0))
+        for (c in configs) for (f in facts) {
+            val red = Readiness.summary(emptyList(), Readiness.evaluateEvent(c, f)).event.map { it.step }
+            assertEquals("$c / $f", EventSetup.missingRequired(c, f), red)
+            // The guide summary's colour rule is the same function.
+            for (s in EventSetup.STEPS) assertEquals(EventSetup.status(s, c, f) == StepStatus.MISSING, EventSetup.checkState(s, c, f) == CheckState.PROBLEM)
+        }
+    }
+
+    @Test fun paperIsRedOnlyAtOrBelowTheWarningLevel() {
         fun paper(i: ReadinessInput) = Readiness.evaluate(i).first { it.check == ReadyCheck.PAPER }.ok
         assertTrue(paper(device))
         assertFalse(paper(device.copy(stripsLeft = 15)))
         assertTrue(paper(device.copy(stripsLeft = 16)))
-        assertFalse(paper(device.copy(spareRolls = 0)))
         assertFalse(paper(device.copy(stripsLeft = 0, paperWarnAt = 0)))
-        // Without the 1.1.0 facts (defaults) the old rule holds: strips left > 0.
-        assertTrue(paper(device.copy(spareRolls = Int.MAX_VALUE, paperWarnAt = 0, stripsLeft = 1)))
+        assertTrue(paper(device.copy(stripsLeft = 1, paperWarnAt = 0)))
+        // Spare rolls never turn it red by themselves.
+        assertTrue(paper(device.copy(spareRolls = 0)))
+        assertTrue(paper(device.copy(spareRolls = 0, stripsLeft = 16)))
+        // No spare roll is a soft warning only while the paper is low.
+        assertTrue(Readiness.softWarnings(device.copy(spareRolls = 0)).isEmpty())
+        assertEquals(listOf(SoftWarning.NO_SPARE_ROLL), Readiness.softWarnings(device.copy(spareRolls = 0, stripsLeft = 10, paperLow = true)))
+        assertEquals(listOf(SoftWarning.SPARE_ROLLS_LOW), Readiness.softWarnings(device.copy(spareRolls = 1, stripsLeft = 10, paperLow = true)))
+        assertTrue(Readiness.softWarnings(device.copy(spareRolls = 2, stripsLeft = 10, paperLow = true)).isEmpty())
     }
 
     // ---- copy from an earlier event ----

@@ -41,11 +41,28 @@ enum class EventCheck(val step: com.snapsi.booth.core.setup.SetupStep, val requi
     SURVEY(com.snapsi.booth.core.setup.SetupStep.SURVEY, false),
 }
 
-data class EventReadyItem(val check: EventCheck, val ok: Boolean)
+/**
+ * How a check is shown everywhere (guide summary, Cek kesiapan, dashboard card, mulai booth dialog). Only [PROBLEM]
+ * is red and counted; it only happens for REQUIRED items. A skipped optional item is done ([SKIPPED], green
+ * "dilewati"); an optional item never looked at is [OPTIONAL] (neutral grey "opsional").
+ */
+enum class CheckState {
+    OK, SKIPPED, OPTIONAL, PROBLEM;
 
-/** What stops "mulai booth" from starting without asking: red device checks and red required event checks. */
-data class StartBlockers(val device: List<ReadyCheck>, val event: List<EventCheck>) {
-    val isEmpty: Boolean get() = device.isEmpty() && event.isEmpty()
+    val isProblem: Boolean get() = this == PROBLEM
+}
+
+data class EventReadyItem(val check: EventCheck, val state: CheckState) {
+    val ok: Boolean get() = !state.isProblem
+}
+
+/**
+ * The one count for every readiness view: [device] red device checks, [event] red required event checks (in
+ * order), out of [total] checks. "mulai booth" asks first when [isEmpty] is false.
+ */
+data class ReadySummary(val device: List<ReadyCheck>, val event: List<EventCheck>, val total: Int) {
+    val problems: Int get() = device.size + event.size
+    val isEmpty: Boolean get() = problems == 0
 }
 
 /** 1.1.0 soft warnings: shown on the readiness screen and dashboard, but "mulai booth" doesn't warn about them. */
@@ -70,7 +87,7 @@ object Readiness {
         ReadyItem(ReadyCheck.PRINTER, i.printerSetUp && i.printerConnected),
         ReadyItem(ReadyCheck.TEST_PRINT, i.lastTestPrintAt > 0 && sameDay(i.lastTestPrintAt, i.now, i.zone)),
         // 1.1.0 (D165): red only when the roll is empty or at/below the warning level. Spare rolls never turn it red.
-        ReadyItem(ReadyCheck.PAPER, i.stripsLeft > 0 && i.stripsLeft > i.paperWarnAt && i.spareRolls >= 1),
+        ReadyItem(ReadyCheck.PAPER, i.stripsLeft > 0 && !com.snapsi.booth.core.print.PaperRoll.isLow(i.stripsLeft, i.paperWarnAt)),
         ReadyItem(ReadyCheck.WIFI, i.hasWifiAddress && i.downloadTestOk),
         ReadyItem(ReadyCheck.CAMERA, i.cameraPermission && i.cameraCount > 0),
         ReadyItem(ReadyCheck.STORAGE, i.freeBytes >= MIN_FREE_BYTES),
@@ -83,27 +100,21 @@ object Readiness {
     }
 
     /**
-     * 1.1.0 "Acara" group: name, at least one layout, packages or free chosen, a valid QRIS when guests pay, idle
-     * screen set or skipped, survey checked or skipped.
+     * 1.1.0 "Acara" group, from the same step states as the guide ([com.snapsi.booth.core.setup.EventSetup.checkState]):
+     * name, layouts, packages or free, QRIS when guests pay (required); idle screen, survey (optional).
      */
     fun evaluateEvent(c: com.snapsi.booth.core.event.EventConfig, f: com.snapsi.booth.core.setup.SetupFacts): List<EventReadyItem> {
         val setup = com.snapsi.booth.core.setup.EventSetup
-        val done = { s: com.snapsi.booth.core.setup.SetupStep ->
-            setup.status(s, c, f).let { it == com.snapsi.booth.core.setup.StepStatus.DONE || it == com.snapsi.booth.core.setup.StepStatus.SKIPPED }
+        return EventCheck.entries.map { check ->
+            // A free event needs no QRIS: that row is simply fine.
+            val state = if (check == EventCheck.QRIS && !setup.paid(c)) CheckState.OK else setup.checkState(check.step, c, f)
+            EventReadyItem(check, state)
         }
-        return listOf(
-            EventReadyItem(EventCheck.NAME, setup.nameValid(f.name)),
-            EventReadyItem(EventCheck.LAYOUTS, f.layoutCount >= 1),
-            EventReadyItem(EventCheck.PACKAGES, done(com.snapsi.booth.core.setup.SetupStep.PACKAGES)),
-            EventReadyItem(EventCheck.QRIS, !setup.paid(c) || f.qrisValid),
-            EventReadyItem(EventCheck.IDLE, done(com.snapsi.booth.core.setup.SetupStep.IDLE)),
-            EventReadyItem(EventCheck.SURVEY, done(com.snapsi.booth.core.setup.SetupStep.SURVEY)),
-        )
     }
 
-    /** Red device checks and red required event checks; optional event checks never block. */
-    fun startBlockers(device: List<ReadyItem>, event: List<EventReadyItem>): StartBlockers =
-        StartBlockers(problems(device), event.filter { !it.ok && it.check.required }.map { it.check })
+    /** The shared count: red device checks plus red required event checks, out of all checks shown. */
+    fun summary(device: List<ReadyItem>, event: List<EventReadyItem>): ReadySummary =
+        ReadySummary(problems(device), event.filter { it.state.isProblem }.map { it.check }, device.size + event.size)
 
     fun sameDay(a: Long, b: Long, zone: ZoneId): Boolean =
         Instant.ofEpochMilli(a).atZone(zone).toLocalDate() == Instant.ofEpochMilli(b).atZone(zone).toLocalDate()

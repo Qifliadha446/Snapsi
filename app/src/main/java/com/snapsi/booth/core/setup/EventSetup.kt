@@ -77,6 +77,14 @@ object EventSetup {
         }
     }
 
+    /** The shared colour rule ([com.snapsi.booth.core.readiness.CheckState]): only a required step that isn't done is a problem. */
+    fun checkState(step: SetupStep, c: EventConfig, f: SetupFacts): com.snapsi.booth.core.readiness.CheckState = when (status(step, c, f)) {
+        StepStatus.DONE -> com.snapsi.booth.core.readiness.CheckState.OK
+        StepStatus.SKIPPED -> com.snapsi.booth.core.readiness.CheckState.SKIPPED
+        StepStatus.TODO -> com.snapsi.booth.core.readiness.CheckState.OPTIONAL
+        StepStatus.MISSING -> com.snapsi.booth.core.readiness.CheckState.PROBLEM
+    }
+
     fun statuses(c: EventConfig, f: SetupFacts): Map<SetupStep, StepStatus> = STEPS.associateWith { status(it, c, f) }
 
     /** Steps done or skipped, for "Setup acara n/10". */
