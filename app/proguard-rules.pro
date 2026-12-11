@@ -5,6 +5,13 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
+# 1.1.0 in-app updater: update.json is parsed into UpdateInfo; printer presets are stored as JSON. Keep the
+# classes, their fields and the generated serializers so the JSON names never change in release builds.
+-keep class com.snapsi.booth.update.UpdateInfo { *; }
+-keep class com.snapsi.booth.update.UpdateInfo$$serializer { *; }
+-keep class com.snapsi.booth.core.print.PrinterPreset { *; }
+-keep class com.snapsi.booth.core.print.PrinterPreset$$serializer { *; }
+
 # No verbose/debug logcat in release (AppLog already skips info lines when BuildConfig.DEBUG is false).
 -assumenosideeffects class android.util.Log {
     public static int v(...);

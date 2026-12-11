@@ -75,6 +75,8 @@ class AppContainer(val app: Application) {
     val reports by lazy { com.snapsi.booth.data.repo.ReportRepository(db) }
     /** Round D5 end-of-event backup. */
     val backups by lazy { com.snapsi.booth.data.repo.BackupRepository(this) }
+    /** 1.1.0 in-app updater (GitHub Releases). */
+    val updates by lazy { com.snapsi.booth.update.UpdateManager(app, this) }
     /** V1 readiness check (dashboard + "cek kesiapan booth"). */
     val readiness by lazy { com.snapsi.booth.data.repo.ReadinessChecker(app, this) }
     val processor by lazy {
@@ -94,6 +96,10 @@ class AppContainer(val app: Application) {
     fun onAppStart() {
         appScope.launch { runCatching { layouts.ensureBuiltIns() }.onFailure { AppLog.e("App", "Built-in layouts", it) } }
         printQueue.start(appScope)
+        // 1.1.0: keep the printer link alive while the booth runs; old update downloads go; check for an update.
+        printQueue.startAutoReconnect(appScope)
+        updates.housekeeping()
+        updates.checkIfDue()
         ProcessLifecycleOwner.get().lifecycle.addObserver(LifecycleEventObserver { _, e ->
             when (e) {
                 Lifecycle.Event.ON_STOP -> share.onAppBackground()

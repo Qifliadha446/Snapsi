@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Snapsi 1.1.0: in-app updater (u11_*) and paper/printer settings (p11_*). Indonesian in values-in/strings_v11.xml. -->
+<resources>
+    <!-- Updater: Settings → About -->
+    <string name="u11_section">App update</string>
+    <string name="u11_current">Current version: %1$s (%2$d)</string>
+    <string name="u11_last_checked">Last checked: %1$s</string>
+    <string name="u11_never_checked">Not checked yet</string>
+    <string name="u11_status_idle">Tap Check for updates to look for a new version.</string>
+    <string name="u11_status_checking">Checking…</string>
+    <string name="u11_status_uptodate">You have the latest version</string>
+    <string name="u11_status_available">Update %1$s available</string>
+    <string name="u11_status_downloading">Downloading… %1$d%%</string>
+    <string name="u11_status_ready">Update %1$s is ready to install</string>
+    <string name="u11_status_installing">Installing… Snapsi closes and opens again by itself.</string>
+    <string name="u11_notes">What\'s new:</string>
+    <string name="u11_check">Check for updates</string>
+    <string name="u11_update_now">Update now</string>
+    <string name="u11_download">Download</string>
+    <string name="u11_retry">Try again</string>
+    <string name="u11_auto_check">Check for updates automatically</string>
+    <string name="u11_auto_check_help">At most every 6 hours, when the app opens and on the dashboard. No internet on the booth Wi-Fi is fine: the check is just skipped.</string>
+    <string name="u11_auto_download">Download automatically when there is an update</string>
+    <string name="u11_auto_download_help">The update is only downloaded. It is installed only when staff tap Update now.</string>
+    <string name="u11_verified_note">Every update is checked before installing: size, SHA-256 checksum, app name, version and the same signing key as this Snapsi.</string>
+
+    <!-- Updater errors -->
+    <string name="u11_err_no_internet">No internet connection. Try again when the tablet is online.</string>
+    <string name="u11_err_feed_not_found">No update information found on GitHub (no release published yet, or the repository is not public).</string>
+    <string name="u11_err_feed_invalid">The update information is damaged. Please contact the developer.</string>
+    <string name="u11_err_download">The download failed. Try again.</string>
+    <string name="u11_err_no_space">Not enough free storage for the update.</string>
+    <string name="u11_err_manual">This Snapsi is too old to update in the app. Install the newest version by hand (see the staff guide).</string>
+    <string name="u11_err_size">The update file has the wrong size. Update refused.</string>
+    <string name="u11_err_hash">The update file\'s SHA-256 checksum does not match. Update refused.</string>
+    <string name="u11_err_not_apk">The update file is not a valid Android app. Update refused.</string>
+    <string name="u11_err_package">The update file is not Snapsi. Update refused.</string>
+    <string name="u11_err_not_newer">The update file is not newer than the installed version.</string>
+    <string name="u11_err_signature">The update file is signed with a different key than this Snapsi. Update refused for safety.</string>
+    <string name="u11_err_install">Installing failed.</string>
+    <string name="u11_err_aborted">Installing was cancelled.</string>
+    <string name="u11_err_blocked">Android blocked the install.</string>
+    <string name="u11_err_conflict">The update conflicts with the installed app (signature or version).</string>
+    <string name="u11_err_incompatible">The update does not work on this tablet.</string>
+    <string name="u11_err_invalid">The update file is damaged.</string>
+    <string name="u11_err_storage">Not enough storage to install the update.</string>
+
+    <!-- Updater: when installing is not allowed now -->
+    <string name="u11_blocked_title">Can\'t update right now</string>
+    <string name="u11_block_guest">A guest session is still running.</string>
+    <string name="u11_block_booth">The booth is running. Stop the booth first.</string>
+    <string name="u11_block_kiosk">Kiosk mode (screen pinning) is on. Exit kiosk mode in Settings → Lock &amp; kiosk.</string>
+    <string name="u11_block_battery">Battery is under 30%. Charge the tablet or plug in the charger.</string>
+    <string name="u11_block_printing">Prints are still in the queue. Wait until they are done.</string>
+    <string name="u11_unknown_title">Allow Snapsi to install updates</string>
+    <string name="u11_unknown_body">Only once: Android needs the \"Install unknown apps\" permission for Snapsi. Tap Open settings, turn on Allow from this source, then come back to Snapsi. The update continues by itself.</string>
+    <string name="u11_unknown_open">Open settings</string>
+    <string name="u11_confirm_title">Install update %1$s?</string>
+    <string name="u11_confirm_body">Snapsi closes for a moment and opens again. Events, photos, layouts, records and settings stay as they are.</string>
+
+    <!-- Updater: dashboard and notification -->
+    <string name="u11_banner">Update %1$s available</string>
+    <string name="u11_banner_button">Update</string>
+    <string name="u11_updated">Snapsi was updated to %1$s</string>
+    <string name="u11_channel">App updates</string>
+    <string name="u11_notif_title">Snapsi updated to %1$s</string>
+    <string name="u11_notif_body">Tap to open Snapsi.</string>
+
+    <!-- Paper: "Atur kertas" -->
+    <string name="p11_open">Set up paper</string>
+    <string name="p11_dialog_title">Set up paper</string>
+    <string name="p11_strips_left">Strips left on this roll</string>
+    <string name="p11_strips_left_help">Count or estimate; the counter continues from this number. Most: %1$d (a full roll).</string>
+    <string name="p11_spare">Spare rolls in stock</string>
+    <string name="p11_spare_help">New roll takes 1 from this stock.</string>
+    <string name="p11_roll_size">Roll size</string>
+    <string name="p11_unit_meters">Metres</string>
+    <string name="p11_unit_strips">Strips per roll</string>
+    <string name="p11_roll_strips">Strips per roll</string>
+    <string name="p11_low_level">Low-paper warning level</string>
+    <string name="p11_low_level_help">The dashboard warns below this many strips.</string>
+    <string name="p11_strip_unit">strips</string>
+    <string name="p11_rolls_unit">rolls</string>
+    <string name="p11_save">Save</string>
+    <string name="p11_strips_left_count">Paper: about %1$d strips left (roll of %2$d strips)</string>
+    <string name="p11_spare_line">Spare rolls: %1$d</string>
+    <string name="p11_spare_warning">Only %1$d spare roll(s) left and the paper is low. Get new rolls.</string>
+    <string name="p11_tap_to_set">tap to set up</string>
+
+    <!-- Printer presets -->
+    <string name="p11_presets">Printer preset</string>
+    <string name="p11_presets_help">A preset fills paper width, cutter and sending speed. Try \"slow\" if prints stop half way.</string>
+    <string name="p11_preset_std">80 mm standard</string>
+    <string name="p11_preset_slow">80 mm slow (cheap/old printer)</string>
+    <string name="p11_preset_58">58 mm</string>
+    <string name="p11_preset_custom">Custom</string>
+    <string name="p11_preset_save">Save current settings as a preset</string>
+    <string name="p11_preset_name">Preset name (e.g. the printer model)</string>
+    <string name="p11_preset_full">There are already 5 presets. Delete one first.</string>
+    <string name="p11_preset_saved">Preset saved.</string>
+    <string name="p11_preset_delete">Delete preset %1$s</string>
+
+    <!-- Print darkness -->
+    <string name="p11_darkness">Print darkness: %1$s</string>
+    <string name="p11_darkness_help">Move to + when prints are too pale, to − when they are too dark. Adjusts the brightness for you, so the sliders below are only for fine tuning.</string>
+    <string name="p11_heat">Send heat settings to the printer (not all printers support this)</string>
+    <string name="p11_heat_help">Sends the ESC 7 heating command, following the darkness, before every print. Many printers ignore it; turn it off if prints look strange.</string>
+
+    <!-- Auto-reconnect -->
+    <string name="p11_reconnect">Reconnect automatically</string>
+    <string name="p11_reconnect_help">While the booth runs, Snapsi reconnects to the printer when Bluetooth drops (after 2, 5, 10, 30 seconds, then every minute).</string>
+    <string name="p11_reconnecting">Printer disconnected — reconnecting (try %1$d)…</string>
+    <string name="p11_reconnected">Printer reconnected %1$d time(s) since the app started</string>
+
+    <!-- Quick buttons -->
+    <string name="p11_quick">Quick buttons</string>
+    <string name="p11_quick_help">Sent through the print queue; not available while something prints.</string>
+    <string name="p11_feed">Push paper</string>
+    <string name="p11_cut">Cut</string>
+    <string name="p11_done">Done.</string>
+
+    <!-- Print limits per session -->
+    <string name="p11_limits">Print limits per session</string>
+    <string name="p11_max_extra">Max extra prints per session</string>
+    <string name="p11_max_extra_help">Paid or voucher copies beyond the package. 0 = no limit.</string>
+    <string name="p11_max_staff">Max staff reprints per session</string>
+    <string name="p11_max_staff_help">Free reprints by staff (reprint last strip, staff print). 0 = no limit.</string>
+    <string name="p11_staff_limit_plain">This session has reached the staff reprint limit (Settings → Printer → Print limits per session).</string>
+    <string name="p11_extra_limit">This session has reached its limit of extra prints.</string>
+    <string name="p11_staff_limit">This session has reached the staff reprint limit (max %1$d).</string>
+
+    <!-- Readiness soft warnings -->
+    <string name="p11_soft_title">Heads-up</string>
+    <string name="p11_soft_spare">Spare rolls running out (%1$d left) and the paper is low.</string>
+    <string name="p11_soft_reconnect">Printer auto-reconnect is off.</string>
+</resources>
