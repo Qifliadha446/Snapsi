@@ -278,7 +278,8 @@ fun MediaPreviewScreen(nav: NavHostController, mediaId: Long, sessionId: String,
                             val r = container.printQueue.enqueue(e, current.sessionId, current.id, 1, null, "staff", bypassGuestLimit = true)
                             message = when (r) {
                                 is PrintQueue.EnqueueResult.Queued -> R.string.media_print_queued
-                                is PrintQueue.EnqueueResult.Limit -> R.string.media_print_limit
+                                is PrintQueue.EnqueueResult.Limit ->
+                                    if (r.verdict == com.snapsi.booth.core.print.PrintLimits.Verdict.STAFF_LIMIT) R.string.p11_staff_limit_plain else R.string.media_print_limit
                                 PrintQueue.EnqueueResult.NotSetUp -> R.string.media_print_not_set_up
                             }
                         }

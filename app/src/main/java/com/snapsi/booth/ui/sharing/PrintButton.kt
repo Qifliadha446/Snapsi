@@ -72,16 +72,24 @@ fun PrintButton(
     val printerStatus by container.printQueue.status.collectAsState()
     val newest = records.firstOrNull()
     val p = event.config.print
-    val usage by produceState(Triple(0, 0, 0), records) {
+    val maxExtra = device?.maxExtraPrints ?: PrintLimits.DEFAULT_MAX_EXTRA
+    val usage by produceState(Triple(0, 0, Int.MAX_VALUE), records, maxExtra) {
         val ev = container.records.eventSheets(event.id)
-        val se = container.records.sessionSheets(sessionId)
-        val allowance = p.maxCopiesPerGuest + container.payments.paidExtraCopies(sessionId)
-        value = Triple(ev, se, PrintLimits.remainingForGuest(se, allowance, p.limitPrints, p.maxPrintsPerEvent, ev))
+        // 1.1.0: staff reprints don't use up the guest's copies; extra prints are capped per session.
+        val guest = (container.records.sessionSheets(sessionId) - container.records.staffSheets(sessionId)).coerceAtLeast(0)
+        val packagePrints = container.sessions.get(sessionId)?.packagePrints ?: 0
+        val base = com.snapsi.booth.core.flow.GuestFlowRules.copyAllowance(p.maxCopiesPerGuest, packagePrints, 0)
+        val allowance = com.snapsi.booth.core.flow.GuestFlowRules.copyAllowance(p.maxCopiesPerGuest, packagePrints, container.payments.paidExtraCopies(sessionId))
+        val extrasLeft = PrintLimits.extrasLeft(guest, base, maxExtra)
+        val extraCap = if (maxExtra <= 0) Int.MAX_VALUE else (base + maxExtra - guest).coerceAtLeast(0)
+        value = Triple(ev, minOf(PrintLimits.remainingForGuest(guest, allowance, p.limitPrints, p.maxPrintsPerEvent, ev), extraCap), extrasLeft)
     }
-    val (eventSheets, _, remaining) = usage
+    val (eventSheets, remaining, extrasLeft) = usage
     val paidExtra = event.config.payment.mode == PaymentMode.STATIC_QRIS && event.config.payment.pricePerExtraCopy > 0
     val eventLimitReached = p.limitPrints && eventSheets >= p.maxPrintsPerEvent
-    val state = PrintButtonRules.state(p.enabled, device?.printer?.isSetUp == true, newest?.status, remaining, paidExtra, eventLimitReached)
+    val state = PrintButtonRules.state(p.enabled, device?.printer?.isSetUp == true, newest?.status, remaining, paidExtra && extrasLeft > 0, eventLimitReached)
+    // Friendly note when the guest would buy more but the session's extra prints are used up.
+    val extraLimitHit = paidExtra && extrasLeft == 0 && !eventLimitReached
     LaunchedEffect(state) { onBusy(state == PrintButtonState.QUEUED || state == PrintButtonState.PRINTING) }
     var picking by remember { mutableStateOf(false) }
     var staffProblem by remember { mutableStateOf(false) }
@@ -115,15 +123,21 @@ fun PrintButton(
             FilledTonalButton(onClick = {}, enabled = false, modifier = btnMod) { Text(stringResource(R.string.print_printing)) }
             LinearProgressIndicator(progress = { newest?.progress ?: 0f }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
         }
-        PrintButtonState.PRINTED -> FilledTonalButton(onClick = {}, enabled = false, modifier = btnMod) {
-            Icon(Icons.Default.Check, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.print_printed))
+        PrintButtonState.PRINTED -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            FilledTonalButton(onClick = {}, enabled = false, modifier = btnMod) {
+                Icon(Icons.Default.Check, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.print_printed))
+            }
+            if (extraLimitHit) Text(stringResource(R.string.p11_extra_limit), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
         PrintButtonState.PROBLEM -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
             OutlinedButton(onClick = { onInteract(); gate.request(force = true) { staffProblem = true } }, modifier = btnMod) {
                 Text(stringResource(R.string.print_ask_staff))
             }
         }
-        PrintButtonState.LIMIT_REACHED -> FilledTonalButton(onClick = {}, enabled = false, modifier = btnMod) { Text(stringResource(R.string.print_limit_reached)) }
+        PrintButtonState.LIMIT_REACHED -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            FilledTonalButton(onClick = {}, enabled = false, modifier = btnMod) { Text(stringResource(R.string.print_limit_reached)) }
+            if (extraLimitHit) Text(stringResource(R.string.p11_extra_limit), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        }
     }
 
     if (picking) {

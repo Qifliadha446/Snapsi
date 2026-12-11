@@ -91,6 +91,7 @@ fun ReadinessScreen(nav: NavHostController) {
     val camLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
     val start = rememberStartBooth(nav)
     val rows = input?.let { readyRows(it) }.orEmpty()
+    val soft = input?.let { softLines(it) }.orEmpty()
     val testFailed = stringResource(R.string.v1_test_print_failed)
 
     StaffScaffold(nav, stringResource(R.string.v1_ready_title), StaffDest.READY, onBack = { if (!nav.popBackStack()) nav.resetTo(Routes.DASHBOARD) },
@@ -98,6 +99,7 @@ fun ReadinessScreen(nav: NavHostController) {
     ) { m ->
         ReadinessContent(
             rows = rows,
+            soft = soft,
             loading = busy,
             message = message,
             onFix = { check ->
@@ -142,6 +144,15 @@ fun readyRows(i: ReadinessInput): List<ReadyRow> {
     }
 }
 
+/** 1.1.0 soft warnings as text (spare rolls, auto-reconnect off). */
+@Composable
+fun softLines(i: ReadinessInput): List<String> = Readiness.softWarnings(i).map { w ->
+    when (w) {
+        com.snapsi.booth.core.readiness.SoftWarning.SPARE_ROLLS_LOW -> stringResource(R.string.p11_soft_spare, i.spareRolls)
+        com.snapsi.booth.core.readiness.SoftWarning.AUTO_RECONNECT_OFF -> stringResource(R.string.p11_soft_reconnect)
+    }
+}
+
 fun readyIcon(c: ReadyCheck): ImageVector = when (c) {
     ReadyCheck.PRINTER, ReadyCheck.TEST_PRINT, ReadyCheck.PAPER -> Icons.Rounded.Print
     ReadyCheck.WIFI -> Icons.Rounded.Wifi
@@ -152,7 +163,7 @@ fun readyIcon(c: ReadyCheck): ImageVector = when (c) {
 
 /** Stateless readiness list (screenshot-tested). */
 @Composable
-fun ReadinessContent(rows: List<ReadyRow>, loading: Boolean, message: String?, onFix: (ReadyCheck) -> Unit, onStart: () -> Unit, modifier: Modifier = Modifier) {
+fun ReadinessContent(rows: List<ReadyRow>, loading: Boolean, message: String?, onFix: (ReadyCheck) -> Unit, onStart: () -> Unit, modifier: Modifier = Modifier, soft: List<String> = emptyList()) {
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier.weight(1f).widthIn(max = BoothTheme.dims.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = BoothSpace.safe),
@@ -164,11 +175,25 @@ fun ReadinessContent(rows: List<ReadyRow>, loading: Boolean, message: String?, o
             if (loading && rows.isEmpty()) Box(Modifier.fillMaxWidth().padding(BoothSpace.l), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             rows.forEach { r -> ReadyRowCard(r, enabled = !loading) { onFix(r.check) } }
+            if (soft.isNotEmpty()) SoftWarningsCard(soft)
         }
         Column(Modifier.widthIn(max = BoothTheme.dims.contentMaxWidth).fillMaxWidth().padding(horizontal = BoothSpace.safe, vertical = BoothSpace.s), horizontalAlignment = Alignment.CenterHorizontally) {
             PillButton(stringResource(R.string.v1_start_booth), onStart, Modifier.fillMaxWidth(), kind = PillKind.Red, icon = Icons.Rounded.CameraAlt, arrow = true, enabled = !loading)
             GuestFooter(color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** 1.1.0: soft warnings ("perhatian") under the checks; they never block or warn on "mulai booth". */
+@Composable
+fun SoftWarningsCard(lines: List<String>, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier.fillMaxWidth().clip(BoothTheme.shapes.cardSmall).border(1.dp, scheme.outlineVariant, BoothTheme.shapes.cardSmall).padding(BoothSpace.s),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(stringResource(R.string.p11_soft_title), style = MaterialTheme.typography.titleSmall, color = scheme.primary)
+        lines.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
     }
 }
 

@@ -114,6 +114,7 @@ fun StaffQuickMenu(nav: NavHostController, onClose: () -> Unit) {
     val reprintOk = stringResource(R.string.v1_reprint_queued)
     val reprintNone = stringResource(R.string.v1_reprint_none)
     val reprintFail = stringResource(R.string.v1_reprint_failed)
+    val reprintLimit = stringResource(R.string.p11_staff_limit, device?.maxStaffReprints ?: 0)
 
     ModalBottomSheet(onDismissRequest = onClose) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = BoothSpace.m)) {
@@ -121,16 +122,22 @@ fun StaffQuickMenu(nav: NavHostController, onClose: () -> Unit) {
                 modifier = Modifier.padding(horizontal = BoothSpace.m, vertical = BoothSpace.xs))
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = BoothSpace.m)) }
             QuickItem(Icons.Rounded.Payments, stringResource(R.string.v1_quick_confirm_pay), stringResource(R.string.v1_quick_confirm_pay_sub, pending.size)) { payOpen = true }
-            val problem = printer.lastError?.let { stringResource(com.snapsi.booth.printing.PrintQueue.messageFor(it)) }
-                ?: if (printer.rollEmpty) stringResource(R.string.v1_roll_empty_title) else null
+            val problem = if (printer.reconnecting) stringResource(R.string.p11_reconnecting, printer.reconnectAttempt)
+                else printer.lastError?.let { stringResource(com.snapsi.booth.printing.PrintQueue.messageFor(it)) }
+                    ?: if (printer.rollEmpty) stringResource(R.string.v1_roll_empty_title) else null
             QuickItem(Icons.Rounded.PrintDisabled, stringResource(R.string.v1_quick_printer), problem ?: stringResource(R.string.v1_quick_printer_ok, openPrints.size)) { refresh++; printOpen = true }
-            QuickItem(Icons.Rounded.Sync, stringResource(R.string.v1_quick_new_roll), stringResource(R.string.v1_ready_paper_ok, device?.stripsLeft ?: 0)) { rollOpen = true }
+            QuickItem(
+                Icons.Rounded.Sync, stringResource(R.string.v1_quick_new_roll),
+                stringResource(R.string.v1_ready_paper_ok, device?.stripsLeft ?: 0) + " · " + stringResource(R.string.p11_spare_line, device?.spareRolls ?: 0) +
+                    if (device?.spareLow == true) "\n" + stringResource(R.string.p11_spare_warning, device?.spareRolls ?: 0) else "",
+            ) { rollOpen = true }
             QuickItem(Icons.Rounded.Replay, stringResource(R.string.v1_quick_reprint), stringResource(R.string.v1_quick_reprint_sub)) {
                 scope.launch {
                     message = when (container.reprintLastStrip()) {
                         ReprintResult.QUEUED -> reprintOk
                         ReprintResult.NOTHING -> reprintNone
                         ReprintResult.FAILED -> reprintFail
+                        ReprintResult.LIMIT -> reprintLimit
                     }
                 }
             }
@@ -229,7 +236,7 @@ private fun PrintProblemsDialog(prints: List<ShareRecordEntity>, onDismiss: () -
     if (roll) RollEmptyDialog(onDismiss = { roll = false; onChanged() })
 }
 
-enum class ReprintResult { QUEUED, NOTHING, FAILED }
+enum class ReprintResult { QUEUED, NOTHING, FAILED, LIMIT }
 
 /** V1 "reprint last strip": the newest strip of the active event, 1 copy, free, logged in the audit trail. */
 suspend fun com.snapsi.booth.AppContainer.reprintLastStrip(): ReprintResult {
@@ -238,11 +245,12 @@ suspend fun com.snapsi.booth.AppContainer.reprintLastStrip(): ReprintResult {
     val last = db.media().forEvent(eventId)
         .filter { it.kind == com.snapsi.booth.data.db.MediaKind.COMPOSITE && !it.deleted && java.io.File(it.path).isFile }
         .maxByOrNull { it.createdAt } ?: return ReprintResult.NOTHING
-    return when (printQueue.enqueue(event, last.sessionId, last.id, 1, paymentId = null, actor = "staff-reprint", bypassGuestLimit = true)) {
+    return when (val r = printQueue.enqueue(event, last.sessionId, last.id, 1, paymentId = null, actor = "staff-reprint", bypassGuestLimit = true)) {
         is com.snapsi.booth.printing.PrintQueue.EnqueueResult.Queued -> {
             records.audit(last.sessionId, "reprint", null, "1", "free reprint of the last strip", "staff")
             ReprintResult.QUEUED
         }
+        is com.snapsi.booth.printing.PrintQueue.EnqueueResult.Limit -> ReprintResult.LIMIT.takeIf { r.verdict == com.snapsi.booth.core.print.PrintLimits.Verdict.STAFF_LIMIT } ?: ReprintResult.FAILED
         else -> ReprintResult.FAILED
     }
 }
