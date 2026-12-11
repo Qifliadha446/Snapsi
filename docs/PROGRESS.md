@@ -313,3 +313,10 @@ Branch `feature/1.1-updater-printer`. Decisions D162–D167. TEST-CHECKLIST U3.
 ### Follow-ups
 - Run TEST-CHECKLIST U3 on the booth tablet (frame import from inside the guide, QR test, idle image on the real screen).
 - Build note: a VS Code Java (25.0.5.1, no `jlink`) is now auto-detected by Gradle and breaks the build; run Gradle with `--no-daemon -Dorg.gradle.java.installations.auto-detect=false -Dorg.gradle.java.installations.paths=<Android Studio jbr>` or stop the VS Code Gradle daemon.
+
+### Review fixes (design check)
+- Narrow phones / large text: guide buttons stack full width, setup card and summary labels move under the text (D169).
+- One colour rule and one shared count for the summary, Cek kesiapan, the dashboard readiness card and the mulai booth dialog; only required items are red (D168).
+- "Pakai ini" confirms and goes on; "Lanjut" only on confirmed steps (D169). Step 2 shows large layout previews with names.
+- Paper: red only at or below the warning level; spare rolls only a soft warning (D165 replaced).
+- Checks: `testDebugUnitTest` 0 failures (design check incl. new s05e confirmed step), `assembleDebug` OK.

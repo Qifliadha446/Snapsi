@@ -620,28 +620,28 @@ repo private until you are ready and expect "Info update tidak ditemukan" (U1.3)
 1. ★ **New event opens the guide:** Dashboard → Acara baru.
    - Expected: no name dialog; "Siapkan acara" opens with **Mulai baru** / **Salin dari acara sebelumnya**. Same from Events → Acara baru. Duplikat opens the guide on the copy (step 1, values of the original kept).
 2. ★ **Start fresh, step 1:** Mulai baru → step "langkah 1 dari 10 · Nama acara · wajib".
-   - Expected: the editor is already open with "Snapsi x " filled in, a date picker and Lokasi (optional). **Lanjut** with only "Snapsi x" is refused (red text). Type "Snapsi x Ayu & Bima" → Lanjut → step 2.
+   - Expected: the editor is already open with "Snapsi x " filled in, a date picker and Lokasi (optional). With only "Snapsi x" the red text shows and **Pakai ini** is disabled. Type "Snapsi x Ayu & Bima" → Selesai → **Pakai ini** → step 2 opens at once (one tap confirms and goes on). There is no bottom **Lanjut** on a step that is not confirmed yet; Kembali stays.
 3. ★ **Template & frame:** step 2 with no layout chosen.
-   - Expected: red "Pilih minimal 1 layout untuk tamu."; the Layouts editor is inline. Choose 2 layouts → **Selesai** → the card shows "2 layout dipilih" and the thumbnails → **Pakai ini**. **Impor frame** opens the frame editor (slots + Deteksi area transparan); back returns to the guide.
+   - Expected: red "Pilih minimal 1 layout untuk tamu."; the Layouts editor is inline. Choose 2 layouts → **Selesai** → the card shows "2 layout dipilih" and large previews with the name under each (2 per row on the tablet, swipe sideways on a phone) → **Pakai ini**. **Impor frame** opens the frame editor (slots + Deteksi area transparan); back returns to the guide.
 4. **Optional step:** step 3 Teks di strip → **Lewati**.
-   - Expected: step 4 opens; Ringkasan shows step 3 as "dilewati".
+   - Expected: step 4 opens; Ringkasan shows step 3 green "dilewati". Go back to a confirmed step (Kembali): the card shows "✓ Sudah dipakai untuk acara ini" + **Ubah**, and the bottom bar only **Lanjut** (no Lewati).
 5. ★ **Packages, paid or free:** step 4 → chip **Gratis** → Pakai ini.
    - Expected: step 5 Pembayaran is optional ("Gratis — tanpa langkah pembayaran") and can be skipped. Back to step 4 → **Berbayar (QRIS)** → Pakai ini → step 5 is now **wajib**.
 6. ★ **QRIS:** step 5 on a tablet with no QRIS.
-   - Expected: red text, Pakai ini/Lanjut refused, editor open. Import the QRIS → Selesai → "QRIS: <merchant> (<city>)" → **Tes tampilan QR** shows the guest payment screen with the QR; back closes it. Vouchers switch + **Buka lembar voucher** opens Settings → Pembayaran.
+   - Expected: red text, Pakai ini disabled, editor open. Import the QRIS → Selesai → "QRIS: <merchant> (<city>)" → **Tes tampilan QR** shows the guest payment screen with the QR; back closes it. Vouchers switch + **Buka lembar voucher** opens Settings → Pembayaran.
 7. ★ **Idle image:** step 6 → Ubah → mode **Gambar** → Pilih gambar (a JPG) → **Tampilkan utuh**, then **Penuhi layar**.
    - Expected: preview in the card; on mulai booth the image fills the idle screen (or shows whole with bars) under "sentuh layar untuk mulai". A GIF/WebP file is refused. Export the event and import it on another tablet: the image comes along.
 8. **Steps 7–9:** Suara, Survei & persetujuan, Alur tamu show the current values (voice, shutter, music; consent, questions; review, retake, GIF/boomerang, QR and play-again seconds, print limits). Ubah opens the usual editors.
 9. ★ **Resume:** leave the guide at step 5 (back arrow to the dashboard).
    - Expected: dashboard card "Setup acara 4/10", red, "Masih wajib: Pembayaran" (paid event without QRIS). **Lanjutkan setup** opens step 5 directly. Kill and reopen the app: same.
 10. ★ **Ringkasan:** finish all steps.
-    - Expected: list with ✓ / dilewati / belum; tap a row → that step. **Simpan & cek kesiapan** opens Cek kesiapan; the dashboard card turns green ("Semua langkah wajib sudah selesai").
+    - Expected: list with green ✓ selesai / green dilewati / grey "opsional" (optional step never opened) / red "belum" (required only); tap a row → that step. **Simpan & cek kesiapan** opens Cek kesiapan; the dashboard card turns green ("Semua langkah wajib sudah selesai").
 11. ★ **Copy from an earlier event:** an event with sessions, prints, payments and vouchers. New event → **Salin dari acara sebelumnya** → pick it.
     - Expected: layouts, frame, strip text, packages, payment mode, idle (incl. video/image), sound, survey and guest flow copied; the guide starts at step 1 with every step to confirm again. Records of the new event: 0 sessions, 0 payments, 0 vouchers, no photos. The old event is unchanged.
 12. ★ **Cek kesiapan groups:** open Cek kesiapan.
-    - Expected: group **Acara** (Nama acara, Layout, Paket atau gratis, QRIS, Layar idle · opsional, Survei & persetujuan · opsional) and group **Perangkat** (the 7 device checks). **perbaiki** on a red Acara row opens the matching guide step.
-13. ★ **Paper rule:** Atur kertas → Stok rol cadangan = 0.
-    - Expected: Sisa kertas red "Belum ada rol cadangan…"; perbaiki opens Atur kertas. Spare 1 and strips ≤ the warning level (15) → red "Sisa n strip — di bawah batas peringatan". Strips 16+ and spare ≥ 1 → green. Strips 0 → the roll-empty dialog.
+    - Expected: group **Acara** (Nama acara, Layout, Paket atau gratis, QRIS, Layar idle · opsional, Survei & persetujuan · opsional) and group **Perangkat** (the 7 device checks). Only required items are ever red: an optional item that was skipped is green "dilewati", one never opened is grey with "atur". **perbaiki** / **atur** opens the matching guide step. The line "n dari 13 cek perlu diperbaiki" at the top, the dashboard readiness card and the mulai booth dialog show the same number and the same items.
+13. ★ **Paper rule (D165):** Atur kertas → Stok rol cadangan = 0, Sisa strip = 40.
+    - Expected: Sisa kertas stays green (spare rolls never turn it red). Sisa strip = 15 (the warning level) → red "Sisa 15 strip — di bawah batas peringatan (15)" on Cek kesiapan and the dashboard card, plus the soft line "Kertas hampir habis dan tidak ada rol cadangan."; perbaiki opens Atur kertas. Spare 1 → the soft line "Rol cadangan menipis (sisa 1)…". Strips 16 → green, no soft line. Strips 0 → red, perbaiki opens the roll-empty dialog.
 14. ★ **mulai booth with a required item missing:** paid event without QRIS → mulai booth.
     - Expected: dialog "Belum lengkap" listing QRIS. **Lengkapi** (default) opens step 5. Again → **Tetap mulai** → "Yakin tetap mulai?" → **Batal** stays; **Ya, tetap mulai** starts the booth.
 15. **Optional items never block:** required items green, idle/survey not done → mulai booth starts without a dialog.
