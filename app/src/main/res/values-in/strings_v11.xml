@@ -16,7 +16,6 @@
     <string name="u11_notes">Yang baru:</string>
     <string name="u11_check">Cek update</string>
     <string name="u11_update_now">Update sekarang</string>
-    <string name="u11_download">Unduh</string>
     <string name="u11_retry">Coba lagi</string>
     <string name="u11_auto_check">Cek update otomatis</string>
     <string name="u11_auto_check_help">Paling sering 6 jam sekali, saat aplikasi dibuka dan di dasbor. Wi-Fi booth tanpa internet tidak apa-apa: pengecekan dilewati saja.</string>
@@ -85,7 +84,6 @@
     <string name="p11_strips_left_count">Kertas: kira-kira sisa %1$d strip (rol berisi %2$d strip)</string>
     <string name="p11_spare_line">Rol cadangan: %1$d</string>
     <string name="p11_spare_warning">Rol cadangan tinggal %1$d dan kertas hampir habis. Siapkan rol baru.</string>
-    <string name="p11_tap_to_set">ketuk untuk atur</string>
 
     <!-- Preset printer -->
     <string name="p11_presets">Preset printer</string>

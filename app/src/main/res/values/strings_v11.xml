@@ -16,7 +16,6 @@
     <string name="u11_notes">What\'s new:</string>
     <string name="u11_check">Check for updates</string>
     <string name="u11_update_now">Update now</string>
-    <string name="u11_download">Download</string>
     <string name="u11_retry">Try again</string>
     <string name="u11_auto_check">Check for updates automatically</string>
     <string name="u11_auto_check_help">At most every 6 hours, when the app opens and on the dashboard. No internet on the booth Wi-Fi is fine: the check is just skipped.</string>
@@ -85,7 +84,6 @@
     <string name="p11_strips_left_count">Paper: about %1$d strips left (roll of %2$d strips)</string>
     <string name="p11_spare_line">Spare rolls: %1$d</string>
     <string name="p11_spare_warning">Only %1$d spare roll(s) left and the paper is low. Get new rolls.</string>
-    <string name="p11_tap_to_set">tap to set up</string>
 
     <!-- Printer presets -->
     <string name="p11_presets">Printer preset</string>

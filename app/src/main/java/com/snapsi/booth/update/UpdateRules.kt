@@ -67,7 +67,7 @@ object UpdateRules {
 
     /** Parses and validates update.json; null when anything is missing or unsafe (names end up in a URL/file). */
     fun parse(text: String): UpdateInfo? {
-        val info = runCatching { json.decodeFromString(UpdateInfo.serializer(), text.trimStart('﻿').trim()) }.getOrNull() ?: return null
+        val info = runCatching { json.decodeFromString(UpdateInfo.serializer(), text.trimStart('\uFEFF').trim()) }.getOrNull() ?: return null
         val ok = info.versionCode > 0 && SAFE_VERSION.matches(info.versionName) && SAFE_APK.matches(info.apk) &&
             HEX64.matches(info.sha256) && info.size in 1..MAX_APK_BYTES && info.minVersionCode >= 0
         return if (ok) info.copy(sha256 = info.sha256.lowercase()) else null

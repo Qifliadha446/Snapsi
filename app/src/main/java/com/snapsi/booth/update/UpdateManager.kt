@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
+import androidx.annotation.RequiresApi
 import android.provider.Settings
 import com.snapsi.booth.AppContainer
 import com.snapsi.booth.BuildConfig
@@ -340,13 +341,15 @@ class UpdateManager(private val context: Context, private val c: AppContainer) {
     /** SHA-256 of the current signing certificate(s). */
     @Suppress("DEPRECATION")
     private fun certDigests(p: PackageInfo): Set<String> {
-        val si = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) p.signingInfo else null
-        val sigs = when {
-            si != null && si.hasMultipleSigners() -> si.apkContentsSigners
-            si != null -> si.signingCertificateHistory?.takeLast(1)?.toTypedArray()
-            else -> p.signatures
-        } ?: return emptySet()
+        val sigs = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) signersP(p) else null) ?: p.signatures ?: return emptySet()
         return sigs.filterNotNull().map { UpdateRules.sha256Hex(it.toByteArray()) }.toSet()
+    }
+
+    /** API 28+: current signer(s) from signingInfo; null when the archive has none (then fall back to signatures). */
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun signersP(p: PackageInfo): Array<android.content.pm.Signature>? {
+        val si = p.signingInfo ?: return null
+        return if (si.hasMultipleSigners()) si.apkContentsSigners else si.signingCertificateHistory?.takeLast(1)?.toTypedArray()
     }
 
     private fun fetchFeed(): UpdateInfo {
