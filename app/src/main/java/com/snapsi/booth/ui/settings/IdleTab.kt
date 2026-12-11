@@ -73,6 +73,8 @@ fun IdleTab(activeId: String) {
                     )
                 }
             }
+            // 1.1.0: "Gambar" — a JPG/PNG copied into the event's files (travels with export and backup).
+            if (e.config.idle.mode == com.snapsi.booth.core.event.IdleMode.IMAGE) IdleImageRows(e)
             if (e.config.idle.mode == com.snapsi.booth.core.event.IdleMode.SLIDESHOW) {
                 com.snapsi.booth.ui.components.NumberField(
                     stringResource(R.string.v1_idle_slide_seconds), w.idleSlideshowSec.toLong(), 3L..600L,
@@ -119,6 +121,63 @@ fun IdleTab(activeId: String) {
 
 fun idleModeLabel(m: com.snapsi.booth.core.event.IdleMode): Int = when (m) {
     com.snapsi.booth.core.event.IdleMode.VIDEO -> R.string.v1_idle_mode_video
+    com.snapsi.booth.core.event.IdleMode.IMAGE -> R.string.g11_idle_mode_image
     com.snapsi.booth.core.event.IdleMode.LIVE_CAMERA -> R.string.v1_idle_mode_camera
     com.snapsi.booth.core.event.IdleMode.SLIDESHOW -> R.string.v1_idle_mode_slideshow
+    com.snapsi.booth.core.event.IdleMode.LOGO -> R.string.g11_idle_mode_logo
+}
+
+/** 1.1.0 idle image: choose a JPG/PNG, see it, fill or fit, remove. */
+@Composable
+internal fun IdleImageRows(e: com.snapsi.booth.data.repo.Event) {
+    val container = appContainer()
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val current = container.eventFiles.file(e.id, e.config.idle.imageFile)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        busy = true
+        error = null
+        scope.launch {
+            container.eventFiles.import(e.id, uri, EventFileStore.Kind.IDLE_IMAGE)
+                .onSuccess { name ->
+                    val old = e.config.idle.imageFile
+                    container.events.updateConfig(e.id) { it.copy(idle = it.idle.copy(imageFile = name, mode = com.snapsi.booth.core.event.IdleMode.IMAGE)) }
+                    if (old != name) container.eventFiles.delete(e.id, old)
+                }
+                .onFailure { error = it.message }
+            busy = false
+        }
+    }
+    if (current != null) {
+        com.snapsi.booth.ui.capture.AsyncThumb(
+            current.path, Modifier.widthIn(max = 240.dp).fillMaxWidth().aspectRatio(9f / 16f),
+            if (e.config.idle.imageFill) androidx.compose.ui.layout.ContentScale.Crop else androidx.compose.ui.layout.ContentScale.Fit,
+        )
+    } else {
+        Text(stringResource(R.string.g11_idle_image_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { picker.launch(arrayOf("image/jpeg", "image/png")) }, enabled = !busy) {
+            Text(stringResource(if (busy) R.string.loading else if (current == null) R.string.g11_idle_image_pick else R.string.g11_idle_image_change))
+        }
+        if (current != null) OutlinedButton(onClick = {
+            scope.launch {
+                container.events.updateConfig(e.id) { it.copy(idle = it.idle.copy(imageFile = null)) }
+                container.eventFiles.delete(e.id, e.config.idle.imageFile)
+            }
+        }, enabled = !busy) { Text(stringResource(R.string.g11_idle_image_remove)) }
+    }
+    if (current != null) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.FilterChip(e.config.idle.imageFill, {
+                scope.launch { container.events.updateConfig(e.id) { it.copy(idle = it.idle.copy(imageFill = true)) } }
+            }, label = { Text(stringResource(R.string.g11_idle_image_fill)) })
+            androidx.compose.material3.FilterChip(!e.config.idle.imageFill, {
+                scope.launch { container.events.updateConfig(e.id) { it.copy(idle = it.idle.copy(imageFill = false)) } }
+            }, label = { Text(stringResource(R.string.g11_idle_image_fit)) })
+        }
+    }
+    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 }
