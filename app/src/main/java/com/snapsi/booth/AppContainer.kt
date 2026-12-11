@@ -234,6 +234,13 @@ class AppContainer(val app: Application) {
     fun paymentProvider(event: Event): com.snapsi.booth.core.payment.PaymentProvider =
         com.snapsi.booth.core.payment.StaticQrisProvider({ qrisPayload() }, event.config.payment.embedAmount)
 
+    /** 1.1.0 "Siapkan acara": the facts the guide and the "Acara" readiness group need for [event]. */
+    suspend fun setupFacts(event: Event): com.snapsi.booth.core.setup.SetupFacts = com.snapsi.booth.core.setup.SetupFacts(
+        name = event.name,
+        layoutCount = runCatching { layouts.forEvent(event).size }.getOrDefault(0),
+        qrisValid = qrisPayload()?.let { Qris.validate(it) is QrisResult.Valid } == true,
+    )
+
     /** The merchant QRIS payload (decrypted), or null when not set up (F42 Mode A). */
     suspend fun qrisPayload(): String? = secrets.decrypt(settings.current().qrisSealed)
 

@@ -28,6 +28,7 @@ class EventRepository(
     private val files: AppFiles,
 ) {
     private val dao = db.events()
+    private val copier = EventCopy(db, files)
 
     val events: Flow<List<Event>> = dao.observeAll().map { list -> list.map { it.toEvent() } }
 
@@ -77,17 +78,28 @@ class EventRepository(
         }
     }
 
-    /** Copies all configuration and asset references under a new id and name (F03 step 6). */
+    /**
+     * Copies all configuration and asset references under a new id and name (F03 step 6). 1.1.0: also the event's
+     * staff files (idle video/image, music, voice), and the copy starts a fresh "Siapkan acara" guide.
+     */
     suspend fun duplicate(id: String, newName: String): Event? {
         val src = dao.get(id) ?: return null
         val now = System.currentTimeMillis()
-        val copy = src.copy(id = Ulid.next(now), name = newName.trim(), createdAt = now, updatedAt = now)
+        val cfg = EventConfig.decode(src.configJson).first
+        val copy = src.copy(
+            id = Ulid.next(now), name = newName.trim(), createdAt = now, updatedAt = now,
+            settingsVersion = EventConfig.CURRENT_VERSION, configJson = EventConfig.encode(com.snapsi.booth.core.setup.EventSetup.copyFrom(cfg, cfg)),
+        )
+        copier.copyFiles(id, copy.id)
         db.withTransaction {
             dao.upsert(copy)
             db.assets().forEvent(id).forEach { db.assets().link(it.copy(eventId = copy.id)) }
         }
         return copy.toEvent()
     }
+
+    /** 1.1.0 "Salin dari acara sebelumnya": [sourceId]'s setup into [targetId] (no records or photos). */
+    suspend fun copySetup(sourceId: String, targetId: String): Boolean = copier.copySetup(sourceId, targetId)
 
     /**
      * Deletes the event row and its asset links. With [deleteMedia] also its sessions, media files and
