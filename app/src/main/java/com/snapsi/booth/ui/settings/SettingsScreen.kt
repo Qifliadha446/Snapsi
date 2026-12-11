@@ -86,7 +86,7 @@ fun SettingsScreen(nav: NavHostController, initialTab: String) {
         fun Body(m: Modifier) = Column(m) {
             when (SettingsTab.entries[tab]) {
                 SettingsTab.EVENT -> if (activeId != null) {
-                    EventEditorContent(activeId, onStart = start)
+                    EventEditorContent(activeId, onStart = start, onSetup = { nav.navigate(Routes.setup(activeId)) })
                 } else NoActiveEvent { nav.resetTo(Routes.EVENTS) }
                 SettingsTab.IDLE -> if (activeId != null) IdleTab(activeId) else NoActiveEvent { nav.resetTo(Routes.EVENTS) }
                 SettingsTab.SOUND -> if (activeId != null) SoundTab(activeId) else NoActiveEvent { nav.resetTo(Routes.EVENTS) }

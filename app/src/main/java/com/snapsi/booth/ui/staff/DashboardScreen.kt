@@ -117,6 +117,11 @@ data class DashboardState(
     val printerLine: String? = null,
     val softWarnings: List<String> = emptyList(),
     val updateVersion: String? = null,
+    /** 1.1.0 "Siapkan acara" card: steps done (null = no card), all required steps done, the missing required steps. */
+    val setupDone: Int? = null,
+    val setupTotal: Int = com.snapsi.booth.core.setup.EventSetup.STEPS.size,
+    val setupComplete: Boolean = false,
+    val setupMissing: String? = null,
 )
 
 /** V1 staff home: event + switch, live stats, "mulai booth", readiness card, tiles, "selesai acara". */
@@ -149,6 +154,10 @@ fun DashboardScreen(nav: NavHostController) {
     }
     val rows = readiness?.let { readyRows(it) }
     val soft = readiness?.let { softLines(it) }.orEmpty()
+    // 1.1.0: "Setup acara n/10" for the active event.
+    val setupFacts by androidx.compose.runtime.produceState<com.snapsi.booth.core.setup.SetupFacts?>(null, event) { value = event?.let { container.setupFacts(it) } }
+    val setup = com.snapsi.booth.core.setup.EventSetup
+    val setupMissing = if (event != null && setupFacts != null) setup.missingRequired(event.config, setupFacts!!).map { stringResource(com.snapsi.booth.ui.setup.stepTitle(it)) } else emptyList()
     val printer by container.printQueue.status.collectAsState()
     val update by container.updates.state.collectAsState()
     var paperSetup by remember { mutableStateOf(false) }
@@ -183,7 +192,11 @@ fun DashboardScreen(nav: NavHostController) {
                 printerLine = if (printer.linkFailed) stringResource(R.string.p11_link_failed) else null,
                 softWarnings = soft,
                 updateVersion = update.pendingInfo?.versionName,
+                setupDone = if (event != null && setupFacts != null) setup.doneCount(event.config, setupFacts!!) else null,
+                setupComplete = setupMissing.isEmpty(),
+                setupMissing = setupMissing.joinToString(", "),
             ),
+            onSetup = { activeId?.let { nav.navigate(Routes.setup(it)) } },
             onPaper = { paperSetup = true },
             onUpdate = { nav.navigate(Routes.settings("about")) },
             onSwitch = { id -> scope.launch { container.events.setActive(id) } },
@@ -200,16 +213,14 @@ fun DashboardScreen(nav: NavHostController) {
       }
     }
     if (paperSetup) com.snapsi.booth.ui.settings.PaperSetupDialog(onDismiss = { paperSetup = false })
-    if (creating) {
-        NameDialog(stringResource(R.string.event_new), "", { creating = false }) { name ->
-            creating = false
-            scope.launch {
-                val ne = container.events.create(name)
-                container.onEventCreated(ne.id)
-                container.events.setActive(ne.id)
-                nav.navigate(Routes.editor(ne.id))
-            }
-        }
+    // 1.1.0: a new event opens "Siapkan acara" (name is step 1).
+    LaunchedEffect(creating) {
+        if (!creating) return@LaunchedEffect
+        creating = false
+        val ne = container.events.create(com.snapsi.booth.core.setup.EventSetup.NAME_PREFIX.trim())
+        container.onEventCreated(ne.id)
+        container.events.setActive(ne.id)
+        nav.navigate(Routes.setup(ne.id, fresh = true))
     }
 }
 
@@ -227,6 +238,7 @@ fun DashboardContent(
     modifier: Modifier = Modifier,
     onPaper: () -> Unit = {},
     onUpdate: () -> Unit = {},
+    onSetup: () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
@@ -266,6 +278,10 @@ fun DashboardContent(
                     DropdownMenuItem(text = { Text(stringResource(R.string.event_new)) }, onClick = { menu = false; onNewEvent() })
                 }
             }
+        }
+        // 1.1.0: guided setup progress of the active event.
+        state.setupDone?.let { done ->
+            com.snapsi.booth.ui.setup.SetupProgressCard(done, state.setupTotal, state.setupComplete, state.setupMissing, onSetup)
         }
         // Live stats.
         val stats = listOf(

@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 
 /** Layouts tab (F09): which layouts the event offers, their order, import of `.boothlayout` packages. */
 @Composable
-fun LayoutsTab(activeId: String?, onImportFrame: () -> Unit = {}) {
+fun LayoutsTab(activeId: String?, onImportFrame: () -> Unit = {}, showTexts: Boolean = true) {
     if (activeId == null) { ComingLater(stringResource(R.string.no_active_event)); return }
     val container = appContainer()
     val context = LocalContext.current
@@ -126,8 +126,8 @@ fun LayoutsTab(activeId: String?, onImportFrame: () -> Unit = {}) {
                 }) else null,
             )
         }
-        // Round D2: per-event texts on the strip, previewed with the event's layouts.
-        StripTextSection(e, ids.mapNotNull { id -> installed.firstOrNull { it.id == id } })
+        // Round D2: per-event texts on the strip, previewed with the event's layouts (the guide has its own step for them).
+        if (showTexts) StripTextSection(e, ids.mapNotNull { id -> installed.firstOrNull { it.id == id } })
     }
     message?.let { (t, b) -> MessageDialog(t, b, stringResource(R.string.ok), { message = null }, { message = null }) }
 }

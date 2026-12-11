@@ -377,7 +377,7 @@ private fun QuickButtonsSection(slot: PrinterSlot, busy: Boolean) {
 
 /** 1.1.0 per-session print limits (device setting): extra prints and staff reprints; 0 = no limit. */
 @Composable
-private fun LimitsSection() {
+internal fun LimitsSection() {
     val container = appContainer()
     val scope = rememberCoroutineScope()
     val device by container.settings.state.collectAsState(initial = null)
