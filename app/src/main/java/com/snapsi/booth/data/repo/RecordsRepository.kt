@@ -17,6 +17,8 @@ class RecordsRepository(private val db: AppDatabase) {
     /** Sheets printed + reserved (pending / in progress) for the event and the session (F32 limits, D53). */
     suspend fun eventSheets(eventId: String): Int = db.printUsage().sheetsForEvent(eventId) + shares.reservedSheetsForEvent(eventId)
     suspend fun sessionSheets(sessionId: String): Int = db.printUsage().sheetsForSession(sessionId) + shares.reservedSheetsForSession(sessionId)
+    /** 1.1.0: of [sessionSheets], the ones staff printed (reprints, staff prints from the media screens). */
+    suspend fun staffSheets(sessionId: String): Int = shares.staffSheetsForSession(sessionId)
 
     /** Writes a pending print record before any work starts (F32: a guest action is never lost). */
     suspend fun createPrint(eventId: String, sessionId: String, mediaId: Long, copies: Int, printerName: String?, paymentId: String?, actor: String): ShareRecordEntity {

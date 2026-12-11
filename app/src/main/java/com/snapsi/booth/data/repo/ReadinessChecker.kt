@@ -50,6 +50,9 @@ class ReadinessChecker(private val context: Context, private val container: AppC
             charging = plugged || status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL,
             now = System.currentTimeMillis(),
             zone = ZoneId.systemDefault(),
+            spareRolls = device.spareRolls,
+            paperLow = device.paperLow,
+            autoReconnect = device.autoReconnect,
         )
     }
 
