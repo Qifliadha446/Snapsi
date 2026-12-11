@@ -23,6 +23,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import com.snapsi.booth.core.readiness.ReadyCheck
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -354,7 +355,9 @@ class V11Test {
         assertTrue(Readiness.softWarnings(base).isEmpty())
         assertEquals(listOf(SoftWarning.SPARE_ROLLS_LOW), Readiness.softWarnings(base.copy(spareRolls = 1, paperLow = true)))
         assertTrue(Readiness.softWarnings(base.copy(spareRolls = 1, paperLow = false)).isEmpty())
-        // Soft warnings never change the seven red/green checks.
-        assertEquals(Readiness.evaluate(base), Readiness.evaluate(base.copy(spareRolls = 0, paperLow = true)))
+        // The "paper low" soft warning never changes the seven red/green checks…
+        assertEquals(Readiness.evaluate(base), Readiness.evaluate(base.copy(paperLow = true)))
+        // …but since the guide (D165) no spare roll at all turns the paper check red.
+        assertFalse(Readiness.evaluate(base.copy(spareRolls = 0)).first { it.check == ReadyCheck.PAPER }.ok)
     }
 }
