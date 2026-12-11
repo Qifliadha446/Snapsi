@@ -196,7 +196,7 @@ Minimal satu mode pemotretan harus aktif; jika tidak, saat mulai muncul "belum a
 | Daftar perangkat yang dipasangkan | tidak ada | Printer 80 mm Anda | Pasangkan dulu di Bluetooth Android (**Buka pengaturan Bluetooth**). Status: "Terhubung" atau "Tidak terhubung (terhubung saat mencetak)". |
 | **Uji cetak** | — | Sebelum setiap acara | Penggaris harus mencapai kedua tepi; tingkat abu-abu harus terlihat berbeda. Juga membuat baris "Tes cetak hari ini" hijau. |
 | **Putuskan** | — | — | Memutus sambungan Bluetooth. |
-| **Sambung ulang otomatis** (1.1.0) | aktif | aktif | Saat booth berjalan, Snapsi menyambung lagi sendiri kalau Bluetooth terputus (setelah 2, 5, 10, 30 detik, lalu tiap menit). Dasbor, menu cepat, dan layar ini menampilkan "Printer terputus — menyambung ulang (percobaan n)…". Kalau dimatikan, layar kesiapan menampilkan catatan "Perhatian". |
+| Sambungan printer selama acara (1.1.0) | — | — | **mulai booth** menyambungkan printer di latar belakang dan menjaga sambungannya sampai **Selesai acara** atau **Putuskan** — juga saat Anda membuka dasbor atau keluar kiosk sebentar. Kalau gagal tersambung, booth tetap mulai dan dasbor, menu cepat, serta layar ini menampilkan "Printer tidak tersambung…"; nyalakan printer, cetakan mencoba lagi sendiri. |
 | **Tombol cepat: Dorong kertas / Potong** (1.1.0) | — | — | **Dorong kertas** mengeluarkan kertas sekitar 3 cm; **Potong** memotong (hanya jika pemotong aktif). Keduanya tidak bisa dipakai saat sedang mencetak. |
 | Lebar kertas: **80 mm (576 titik)** / **58 mm (384 titik)** | 80 mm | Sesuai printer | Salah lebar = hasil terpotong atau sempit. |
 | **Potong setiap selesai cetak** | aktif | aktif | Printer tanpa pemotong mengabaikannya. |

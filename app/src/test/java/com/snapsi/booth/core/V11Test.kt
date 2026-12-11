@@ -6,7 +6,6 @@ import com.snapsi.booth.core.print.PrintLimits
 import com.snapsi.booth.core.print.PrinterPreset
 import com.snapsi.booth.core.print.PrinterPresets
 import com.snapsi.booth.core.print.PrinterSlot
-import com.snapsi.booth.core.print.RetryPolicy
 import com.snapsi.booth.core.print.RollSizeUnit
 import com.snapsi.booth.core.print.ThermalImage
 import com.snapsi.booth.core.print.ThermalTuning
@@ -33,7 +32,7 @@ import java.io.File
 import java.nio.file.Files
 import java.time.ZoneId
 
-/** Snapsi 1.1.0: in-app updater rules, paper setup, printer presets, darkness, auto-reconnect, print limits. */
+/** Snapsi 1.1.0: in-app updater rules, paper setup, printer presets, darkness, print limits. */
 class V11Test {
     private val sha = "a".repeat(64)
     private val feed = """{"versionCode":2,"versionName":"1.1.0","apk":"Snapsi-1.1.0.apk","sha256":"${sha.uppercase()}","size":12345678,
@@ -303,12 +302,6 @@ class V11Test {
         assertArrayEquals(EscPos.INIT + EscPos.PARTIAL_CUT, EscPos.cutOnly())
     }
 
-    // ---- auto-reconnect ----
-
-    @Test fun autoReconnectBackoff() {
-        assertEquals(listOf(2_000L, 5_000L, 10_000L, 30_000L, 60_000L, 60_000L), (1..6).map { RetryPolicy.autoReconnectDelayMs(it) })
-    }
-
     // ---- print limits ----
 
     @Test fun extraPrintsLimit() {
@@ -361,9 +354,7 @@ class V11Test {
         assertTrue(Readiness.softWarnings(base).isEmpty())
         assertEquals(listOf(SoftWarning.SPARE_ROLLS_LOW), Readiness.softWarnings(base.copy(spareRolls = 1, paperLow = true)))
         assertTrue(Readiness.softWarnings(base.copy(spareRolls = 1, paperLow = false)).isEmpty())
-        assertEquals(listOf(SoftWarning.AUTO_RECONNECT_OFF), Readiness.softWarnings(base.copy(autoReconnect = false)))
-        assertTrue(Readiness.softWarnings(base.copy(autoReconnect = false, printerSetUp = false)).isEmpty())
         // Soft warnings never change the seven red/green checks.
-        assertEquals(Readiness.evaluate(base), Readiness.evaluate(base.copy(spareRolls = 0, paperLow = true, autoReconnect = false)))
+        assertEquals(Readiness.evaluate(base), Readiness.evaluate(base.copy(spareRolls = 0, paperLow = true)))
     }
 }

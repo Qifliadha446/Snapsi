@@ -110,7 +110,7 @@ data class DashboardState(
     val stripsToday: Int,
     val stripsLeft: Int,
     val readiness: List<ReadyRow>?,
-    /** 1.1.0: low-paper level, spare rolls, printer reconnect line, soft warnings, available update. */
+    /** 1.1.0: low-paper level, spare rolls, "printer not connected" line, soft warnings, available update. */
     val paperLowLevel: Int = PaperRoll.LOW_STRIPS,
     val spareRolls: Int = 0,
     val spareLow: Boolean = false,
@@ -180,7 +180,7 @@ fun DashboardScreen(nav: NavHostController) {
                 paperLowLevel = device?.paperLowStrips ?: PaperRoll.LOW_STRIPS,
                 spareRolls = device?.spareRolls ?: 0,
                 spareLow = device?.spareLow == true,
-                printerLine = if (printer.reconnecting) stringResource(R.string.p11_reconnecting, printer.reconnectAttempt) else null,
+                printerLine = if (printer.linkFailed) stringResource(R.string.p11_link_failed) else null,
                 softWarnings = soft,
                 updateVersion = update.pendingInfo?.versionName,
             ),

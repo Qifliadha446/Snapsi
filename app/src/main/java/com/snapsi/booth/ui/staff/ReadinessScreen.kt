@@ -144,12 +144,11 @@ fun readyRows(i: ReadinessInput): List<ReadyRow> {
     }
 }
 
-/** 1.1.0 soft warnings as text (spare rolls, auto-reconnect off). */
+/** 1.1.0 soft warnings as text (spare rolls). */
 @Composable
 fun softLines(i: ReadinessInput): List<String> = Readiness.softWarnings(i).map { w ->
     when (w) {
         com.snapsi.booth.core.readiness.SoftWarning.SPARE_ROLLS_LOW -> stringResource(R.string.p11_soft_spare, i.spareRolls)
-        com.snapsi.booth.core.readiness.SoftWarning.AUTO_RECONNECT_OFF -> stringResource(R.string.p11_soft_reconnect)
     }
 }
 

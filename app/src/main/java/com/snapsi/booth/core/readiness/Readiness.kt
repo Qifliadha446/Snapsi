@@ -21,14 +21,13 @@ data class ReadinessInput(
     val charging: Boolean,
     val now: Long,
     val zone: ZoneId,
-    /** 1.1.0 soft warnings (never red): spare paper rolls, paper low, printer auto-reconnect. */
+    /** 1.1.0 soft warnings (never red): spare paper rolls while the paper is low. */
     val spareRolls: Int = Int.MAX_VALUE,
     val paperLow: Boolean = false,
-    val autoReconnect: Boolean = true,
 )
 
 /** 1.1.0 soft warnings: shown on the readiness screen and dashboard, but "mulai booth" doesn't warn about them. */
-enum class SoftWarning { SPARE_ROLLS_LOW, AUTO_RECONNECT_OFF }
+enum class SoftWarning { SPARE_ROLLS_LOW }
 
 /** One row: green ([ok]) or red with a fix button. */
 data class ReadyItem(val check: ReadyCheck, val ok: Boolean)
@@ -50,10 +49,9 @@ object Readiness {
         ReadyItem(ReadyCheck.BATTERY, i.charging || i.batteryPercent >= MIN_BATTERY),
     )
 
-    /** Soft warnings: spare rolls ≤ 1 while the paper is low; auto-reconnect off while a printer is set up. */
+    /** Soft warnings: spare rolls ≤ 1 while the paper is low. */
     fun softWarnings(i: ReadinessInput): List<SoftWarning> = buildList {
         if (com.snapsi.booth.core.print.PaperRoll.spareWarning(i.spareRolls, i.paperLow)) add(SoftWarning.SPARE_ROLLS_LOW)
-        if (i.printerSetUp && !i.autoReconnect) add(SoftWarning.AUTO_RECONNECT_OFF)
     }
 
     fun sameDay(a: Long, b: Long, zone: ZoneId): Boolean =

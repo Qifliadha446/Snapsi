@@ -15,18 +15,6 @@ object RetryPolicy {
         else -> 15_000
     }
 
-    /**
-     * 1.1.0 auto-reconnect while the booth runs: wait before reconnect try [attempt] (1-based): 2, 5, 10, 30 s,
-     * then every 60 s.
-     */
-    fun autoReconnectDelayMs(attempt: Int): Long = when {
-        attempt <= 1 -> 2_000
-        attempt == 2 -> 5_000
-        attempt == 3 -> 10_000
-        attempt == 4 -> 30_000
-        else -> 60_000
-    }
-
     /** A record gives up (becomes failed) after 10 attempts or 30 minutes. */
     fun shouldGiveUp(attempts: Int, createdAt: Long, now: Long): Boolean =
         attempts >= MAX_ATTEMPTS || now - createdAt >= MAX_AGE_MS

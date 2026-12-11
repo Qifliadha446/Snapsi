@@ -104,11 +104,9 @@
     <string name="p11_heat">Kirim pengaturan panas ke printer (tidak semua printer mendukung)</string>
     <string name="p11_heat_help">Mengirim perintah panas ESC 7, mengikuti kepekatan, sebelum setiap cetakan. Banyak printer mengabaikannya; matikan kalau hasilnya aneh.</string>
 
-    <!-- Sambung ulang otomatis -->
-    <string name="p11_reconnect">Sambung ulang otomatis</string>
-    <string name="p11_reconnect_help">Saat booth berjalan, Snapsi menyambung lagi ke printer kalau Bluetooth terputus (setelah 2, 5, 10, 30 detik, lalu tiap menit).</string>
-    <string name="p11_reconnecting">Printer terputus — menyambung ulang (percobaan %1$d)…</string>
-    <string name="p11_reconnected">Printer tersambung lagi %1$d kali sejak aplikasi dibuka</string>
+    <!-- Sambungan printer (D158) -->
+    <string name="p11_link_failed">Printer tidak tersambung. Pastikan printer menyala dan dekat; cetakan akan mencoba lagi sendiri.</string>
+    <string name="p11_link_help">\"Mulai booth\" menyambungkan printer dan menjaga sambungannya sampai acara selesai (Selesai acara) atau Anda ketuk Putuskan.</string>
 
     <!-- Tombol cepat -->
     <string name="p11_quick">Tombol cepat</string>
@@ -130,5 +128,4 @@
     <!-- Peringatan ringan kesiapan -->
     <string name="p11_soft_title">Perhatian</string>
     <string name="p11_soft_spare">Rol cadangan menipis (sisa %1$d) dan kertas hampir habis.</string>
-    <string name="p11_soft_reconnect">Sambung ulang otomatis printer mati.</string>
 </resources>

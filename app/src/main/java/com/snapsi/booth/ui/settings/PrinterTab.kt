@@ -151,11 +151,9 @@ fun PrinterTab() {
                     TextButton(onClick = { container.printQueue.disconnect(); refresh++ }) { Text(stringResource(R.string.printer_disconnect)) }
                 }
                 testResult?.let { Text(it) }
-                // 1.1.0 auto-reconnect while the booth runs.
-                if (status.reconnecting) Text(stringResource(R.string.p11_reconnecting, status.reconnectAttempt), color = MaterialTheme.colorScheme.error)
-                else if (status.reconnects > 0) Text(stringResource(R.string.p11_reconnected, status.reconnects), style = MaterialTheme.typography.bodySmall)
-                SwitchRow(stringResource(R.string.p11_reconnect), device?.autoReconnect != false, { on -> scope.launch { container.settings.setAutoReconnect(on) } },
-                    help = stringResource(R.string.p11_reconnect_help))
+                // 1.1.0 (D158): "mulai booth" opens the link and keeps it until the event ends.
+                if (status.linkFailed) Text(stringResource(R.string.p11_link_failed), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.p11_link_help), style = MaterialTheme.typography.bodySmall)
             }
 
             QuickButtonsSection(slot, busy = testing || status.printing)

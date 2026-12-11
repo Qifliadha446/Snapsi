@@ -607,8 +607,8 @@ repo private until you are ready and expect "Info update tidak ditemukan" (U1.3)
    - Expected: chip with that name; after restarting the app it is still there; a 6th preset is refused ("Sudah ada 5 preset"); **Hapus preset** removes it.
 7. **Kepekatan cetak:** test print at −3, 0 and +3.
    - Expected: −3 visibly lighter, +3 visibly darker. Switch **Kirim pengaturan panas ke printer** on → test print: darker or unchanged depending on the printer (many ignore it); nothing garbled. Note the result per printer model.
-8. ★ **Auto-reconnect:** start the booth, then switch the printer off for 20 s and on again.
-   - Expected: quick menu / dashboard show "Printer terputus — menyambung ulang (percobaan n)…", then it reconnects by itself (2, 5, 10, 30 s, then every 60 s); the next guest print works without staff. Diagnostics log has "Auto-reconnect" lines. Turn the switch off → readiness shows "Perhatian: Sambung ulang otomatis printer mati."
+8. ★ **Printer link held for the event:** with the printer on, tap **mulai booth**.
+   - Expected: the guest screen opens at once (no wait for the printer); the printer connects in the background (diagnostics log "Booth start: printer link open"). Open the dashboard via the corner + PIN, exit kiosk, go back: the link stays connected (the first guest print starts without a connect delay). Printer off before mulai booth → the booth still starts, dashboard and quick menu show "Printer tidak tersambung…"; switch the printer on and print: the job reconnects by itself. **Selesai acara** (or **Putuskan**) closes the link.
 9. **Quick buttons:** Printer → **Dorong kertas** feeds about 3 cm; **Potong** cuts (disabled when the cutter is off). Both are disabled during a test print or a guest print.
 10. ★ **Print limits:** event with paid extra copies. Set **Maks cetak tambahan per sesi** = 1.
     - Expected: a guest can buy/print 1 extra copy; after that the print button shows the limit and "Batas cetak tambahan untuk sesi ini sudah tercapai." Set 0 → no limit again.

@@ -104,11 +104,9 @@
     <string name="p11_heat">Send heat settings to the printer (not all printers support this)</string>
     <string name="p11_heat_help">Sends the ESC 7 heating command, following the darkness, before every print. Many printers ignore it; turn it off if prints look strange.</string>
 
-    <!-- Auto-reconnect -->
-    <string name="p11_reconnect">Reconnect automatically</string>
-    <string name="p11_reconnect_help">While the booth runs, Snapsi reconnects to the printer when Bluetooth drops (after 2, 5, 10, 30 seconds, then every minute).</string>
-    <string name="p11_reconnecting">Printer disconnected — reconnecting (try %1$d)…</string>
-    <string name="p11_reconnected">Printer reconnected %1$d time(s) since the app started</string>
+    <!-- Printer link (D158) -->
+    <string name="p11_link_failed">Printer not connected. Check that it is on and nearby; prints will try again by themselves.</string>
+    <string name="p11_link_help">\"Start booth\" connects the printer and keeps the connection until the event ends (End event) or you tap Disconnect.</string>
 
     <!-- Quick buttons -->
     <string name="p11_quick">Quick buttons</string>
@@ -130,5 +128,4 @@
     <!-- Readiness soft warnings -->
     <string name="p11_soft_title">Heads-up</string>
     <string name="p11_soft_spare">Spare rolls running out (%1$d left) and the paper is low.</string>
-    <string name="p11_soft_reconnect">Printer auto-reconnect is off.</string>
 </resources>

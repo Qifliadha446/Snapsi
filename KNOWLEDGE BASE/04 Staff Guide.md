@@ -198,7 +198,7 @@ At least one capture mode must be on, otherwise the start-up warns "belum ada mo
 | Paired device list | none | Your 80 mm printer | Pair in Android Bluetooth first (**Buka pengaturan Bluetooth**). The status shows "Terhubung" or "Tidak terhubung (terhubung saat mencetak)". |
 | **Uji cetak** (Test print) | — | Before every event | The ruler must reach both edges; the grey steps must look different. Also makes the readiness row "Tes cetak hari ini" green. |
 | **Putuskan** (Disconnect) | — | — | Drops the Bluetooth link. |
-| **Sambung ulang otomatis** (Reconnect automatically, 1.1.0) | on | on | While the booth runs, Snapsi reconnects by itself when Bluetooth drops (after 2, 5, 10, 30 s, then every minute). The dashboard, quick menu and this screen show "Printer terputus — menyambung ulang (percobaan n)…". If it is off, the readiness screen shows a "Perhatian" note. |
+| Printer connection during an event (1.1.0) | — | — | **mulai booth** connects the printer in the background and keeps the connection until **Selesai acara** or **Putuskan** — also while you open the dashboard or leave kiosk for a moment. If it can't connect, the booth still starts and the dashboard, quick menu and this screen show "Printer tidak tersambung…"; switch the printer on, prints try again by themselves. |
 | **Tombol cepat: Dorong kertas / Potong** (1.1.0) | — | — | **Dorong kertas** feeds about 3 cm of paper; **Potong** cuts (only with the cutter on). Both are greyed out while something prints. |
 | Paper width: **80 mm (576 titik)** / **58 mm (384 titik)** | 80 mm | Match your printer | Wrong width = cut off or narrow prints. |
 | **Potong setiap selesai cetak** (Cut after each print) | on | on | Printers without a cutter ignore it. |

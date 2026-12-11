@@ -74,9 +74,8 @@ data class DeviceState(
     val stripsPerRoll: Int = PaperRoll.DEFAULT_STRIPS_PER_ROLL,
     val paperLowStrips: Int = PaperRoll.LOW_STRIPS,
     val spareRolls: Int = 0,
-    /** 1.1.0 printer: staff presets (max 5) and auto-reconnect while the booth runs. */
+    /** 1.1.0 printer: staff presets (max 5). */
     val printerPresets: List<PrinterPreset> = emptyList(),
-    val autoReconnect: Boolean = true,
     /** 1.1.0 print limits per session (0 = no limit). */
     val maxExtraPrints: Int = PrintLimits.DEFAULT_MAX_EXTRA,
     val maxStaffReprints: Int = PrintLimits.DEFAULT_MAX_STAFF_REPRINTS,
@@ -140,7 +139,6 @@ class DeviceSettings(private val context: Context) {
         val paperLowStrips = intPreferencesKey("paperLowStrips")
         val spareRolls = intPreferencesKey("spareRolls")
         val printerPresets = stringPreferencesKey("printerPresets")
-        val autoReconnect = booleanPreferencesKey("printerAutoReconnect")
         val maxExtraPrints = intPreferencesKey("maxExtraPrints")
         val maxStaffReprints = intPreferencesKey("maxStaffReprints")
         val updateAutoCheck = booleanPreferencesKey("updateAutoCheck")
@@ -200,7 +198,6 @@ class DeviceSettings(private val context: Context) {
         paperLowStrips = this[K.paperLowStrips] ?: PaperRoll.LOW_STRIPS,
         spareRolls = this[K.spareRolls] ?: 0,
         printerPresets = this[K.printerPresets]?.let { runCatching { json.decodeFromString(presetsSer, it) }.getOrNull() } ?: emptyList(),
-        autoReconnect = this[K.autoReconnect] ?: true,
         maxExtraPrints = this[K.maxExtraPrints] ?: PrintLimits.DEFAULT_MAX_EXTRA,
         maxStaffReprints = this[K.maxStaffReprints] ?: PrintLimits.DEFAULT_MAX_STAFF_REPRINTS,
         updateAutoCheck = this[K.updateAutoCheck] ?: true,
@@ -268,7 +265,6 @@ class DeviceSettings(private val context: Context) {
     }
 
     suspend fun setPrinterPresets(list: List<PrinterPreset>) = store.edit { it[K.printerPresets] = json.encodeToString(presetsSer, list) }
-    suspend fun setAutoReconnect(on: Boolean) = store.edit { it[K.autoReconnect] = on }
     suspend fun setPrintLimits(maxExtra: Int, maxStaff: Int) = store.edit {
         it[K.maxExtraPrints] = maxExtra.coerceIn(0, 50)
         it[K.maxStaffReprints] = maxStaff.coerceIn(0, 50)

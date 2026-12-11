@@ -127,7 +127,7 @@ fun rememberStartBooth(nav: NavHostController): () -> Unit {
     val scope = rememberCoroutineScope()
     var problems by remember { mutableStateOf<List<ReadyCheck>?>(null) }
     var checking by remember { mutableStateOf(false) }
-    val go: () -> Unit = { kiosk.turnOn { nav.resetTo(Routes.WELCOME) } }
+    val go: () -> Unit = { container.onBoothStart(); kiosk.turnOn { nav.resetTo(Routes.WELCOME) } }
     problems?.let { list ->
         AlertDialog(
             onDismissRequest = { problems = null },

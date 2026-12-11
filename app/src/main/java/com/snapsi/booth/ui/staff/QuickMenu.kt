@@ -122,7 +122,7 @@ fun StaffQuickMenu(nav: NavHostController, onClose: () -> Unit) {
                 modifier = Modifier.padding(horizontal = BoothSpace.m, vertical = BoothSpace.xs))
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = BoothSpace.m)) }
             QuickItem(Icons.Rounded.Payments, stringResource(R.string.v1_quick_confirm_pay), stringResource(R.string.v1_quick_confirm_pay_sub, pending.size)) { payOpen = true }
-            val problem = if (printer.reconnecting) stringResource(R.string.p11_reconnecting, printer.reconnectAttempt)
+            val problem = if (printer.linkFailed) stringResource(R.string.p11_link_failed)
                 else printer.lastError?.let { stringResource(com.snapsi.booth.printing.PrintQueue.messageFor(it)) }
                     ?: if (printer.rollEmpty) stringResource(R.string.v1_roll_empty_title) else null
             QuickItem(Icons.Rounded.PrintDisabled, stringResource(R.string.v1_quick_printer), problem ?: stringResource(R.string.v1_quick_printer_ok, openPrints.size)) { refresh++; printOpen = true }

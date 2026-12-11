@@ -19,12 +19,8 @@ import com.snapsi.booth.data.settings.DeviceSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -43,13 +39,8 @@ data class PrinterStatus(
     val rollEmpty: Boolean = false,
     /** 1.1.0: a job, test page, feed or cut is being sent right now. */
     val printing: Boolean = false,
-    /** 1.1.0 auto-reconnect: trying to get the link back (attempt n, next try at). */
-    val reconnecting: Boolean = false,
-    val reconnectAttempt: Int = 0,
-    val nextReconnectAt: Long = 0,
-    /** Reconnects that worked since the app started, and when the last one did. */
-    val reconnects: Int = 0,
-    val lastReconnectAt: Long = 0,
+    /** 1.1.0: "mulai booth" could not open the printer link (staff see "printer not connected"; prints still retry). */
+    val linkFailed: Boolean = false,
 )
 
 /**
@@ -243,7 +234,7 @@ class PrintQueue(
             val after = runCatching { link.paperStatus() }.getOrNull()
             if (after?.paperOut == true) { _status.value = _status.value.copy(paperOut = true); showProblem(PrinterError.PAPER_OUT) }
             else if (records.openPrintCount() == 0) clearBanner()
-            _status.value = _status.value.copy(lastError = null, paperNearEnd = after?.nearEnd == true)
+            _status.value = _status.value.copy(lastError = null, paperNearEnd = after?.nearEnd == true, connected = link.isConnected, linkFailed = false)
             AppLog.i("PrintQueue", "Printed ${r.id} (${r.copies} copies)")
         } catch (e: PrinterException) {
             handleError(r, attempts, e.error)
@@ -336,7 +327,7 @@ class PrintQueue(
             if (!slot.isSetUp) throw PrinterException(PrinterError.NOT_SET_UP)
             link.ensureConnected(slot.address)
             link.send(listOf(com.snapsi.booth.core.print.Segment(bytes, 0)), QUICK_BUDGET_MS) {}
-            _status.update { it.copy(connected = true) }
+            _status.update { it.copy(connected = true, linkFailed = false) }
             Result.success(Unit)
         } catch (e: PrinterException) {
             _status.update { it.copy(lastError = e.error, connected = link.isConnected) }
@@ -346,73 +337,49 @@ class PrintQueue(
         }
     }
 
-    /**
-     * 1.1.0 auto-reconnect: while the booth runs (locked) with a printer set up and the switch on, check the link
-     * every [PROBE_MS] when idle and reconnect with back-off (2, 5, 10, 30 s, then every 60 s). Reconnects are
-     * logged and shown in [status].
-     */
-    fun startAutoReconnect(scope: CoroutineScope) {
-        scope.launch {
-            settings.state.map { Triple(it.locked, it.autoReconnect, it.printer.address) }.distinctUntilChanged().collectLatest { (running, on, addr) ->
-                _status.update { it.copy(reconnecting = false, reconnectAttempt = 0, nextReconnectAt = 0) }
-                if (running && on && addr.isNotBlank()) keepConnected(addr)
-            }
-        }
-    }
-
-    private suspend fun keepConnected(addr: String) {
-        var attempt = 0
-        while (true) {
-            if (!link.hasPermission() || !link.isEnabled()) {
-                _status.update { it.copy(reconnecting = false, connected = false) }
-                delay(10_000)
-                continue
-            }
-            if (isAlive()) {
-                if (attempt > 0) {
-                    val now = System.currentTimeMillis()
-                    AppLog.i("Printer", "Auto-reconnect: link back after $attempt tries")
-                    _status.update { it.copy(reconnects = it.reconnects + 1, lastReconnectAt = now) }
-                }
-                attempt = 0
-                _status.update { it.copy(reconnecting = false, reconnectAttempt = 0, nextReconnectAt = 0, connected = true) }
-                delay(PROBE_MS)
-                continue
-            }
-            attempt++
-            val wait = RetryPolicy.autoReconnectDelayMs(attempt)
-            if (attempt == 1) AppLog.w("Printer", "Auto-reconnect: link lost, trying again")
-            _status.update { it.copy(connected = false, reconnecting = true, reconnectAttempt = attempt, nextReconnectAt = System.currentTimeMillis() + wait) }
-            delay(wait)
-            printLock.withLock { runCatching { link.ensureConnected(addr) } }
-                .onFailure { AppLog.w("Printer", "Auto-reconnect try $attempt failed: ${it.message}") }
-        }
-    }
-
-    /** True when connected; asks the printer for its paper status when idle so a dropped link is noticed. */
-    private suspend fun isAlive(): Boolean {
-        if (printLock.isLocked) return true // a job is talking to the printer right now
-        return printLock.withLock {
-            if (!link.isConnected) false else runCatching { link.paperStatus(); true }.getOrDefault(false)
-        }
-    }
-
     /** Connects in the background on event start (F01 warm-up). */
     suspend fun warmUp() {
         val slot = settings.current().printer
         if (!slot.isSetUp || !link.hasPermission() || !link.isEnabled()) return
-        printLock.withLock { runCatching { link.ensureConnected(slot.address) }.onSuccess { _status.value = _status.value.copy(connected = true, setUp = true) } }
+        printLock.withLock {
+            runCatching { link.ensureConnected(slot.address) }
+                .onSuccess { _status.update { it.copy(connected = true, setUp = true, linkFailed = false) } }
+        }
     }
 
-    fun disconnect() = link.close()
+    /**
+     * 1.1.0 (D158): "mulai booth" opens the printer link in the background and it stays open until the event
+     * ends ([disconnect] from closeEvent, deleting the active event, reset, or the manual button). Never blocks
+     * the start: a failure is logged and shown to staff; print jobs still reconnect on demand (1.0 behaviour).
+     */
+    suspend fun openForBooth() {
+        val slot = settings.current().printer
+        if (!slot.isSetUp) return
+        val error = when {
+            !link.hasPermission() -> "no Bluetooth permission"
+            !link.isEnabled() -> "Bluetooth off"
+            else -> printLock.withLock { runCatching { link.ensureConnected(slot.address) }.exceptionOrNull() }?.let { it.message ?: it.javaClass.simpleName }
+        }
+        if (error == null) {
+            _status.update { it.copy(connected = true, setUp = true, linkFailed = false) }
+            AppLog.i("Printer", "Booth start: printer link open")
+        } else {
+            _status.update { it.copy(connected = false, linkFailed = true) }
+            AppLog.w("Printer", "Booth start: printer not connected ($error)")
+        }
+    }
+
+    /** Closes the link (event ended, active event deleted, reset, or staff "Putuskan"). */
+    fun disconnect() {
+        link.close()
+        _status.update { it.copy(connected = false, linkFailed = false) }
+    }
 
     companion object {
         /** lastError marker of a print held by the empty-roll prompt (not a PrinterError). */
         const val ROLL_EMPTY = "ROLL_EMPTY"
         private const val ROLL_HOLD_MS = 30 * 60_000L
         private const val QUICK_BUDGET_MS = 5_000L
-        /** How often an idle link is checked while the booth runs. */
-        private const val PROBE_MS = 20_000L
 
         fun messageFor(e: PrinterError): Int = when (e) {
             PrinterError.BLUETOOTH_OFF -> R.string.printer_err_bt_off

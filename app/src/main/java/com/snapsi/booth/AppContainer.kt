@@ -96,8 +96,7 @@ class AppContainer(val app: Application) {
     fun onAppStart() {
         appScope.launch { runCatching { layouts.ensureBuiltIns() }.onFailure { AppLog.e("App", "Built-in layouts", it) } }
         printQueue.start(appScope)
-        // 1.1.0: keep the printer link alive while the booth runs; old update downloads go; check for an update.
-        printQueue.startAutoReconnect(appScope)
+        // 1.1.0: old update downloads go; check for an update.
         updates.housekeeping()
         updates.checkIfDue()
         ProcessLifecycleOwner.get().lifecycle.addObserver(LifecycleEventObserver { _, e ->
@@ -107,6 +106,14 @@ class AppContainer(val app: Application) {
                 else -> Unit
             }
         })
+    }
+
+    /**
+     * 1.1.0 (D158) "mulai booth": open the printer link in the background (never blocks the start) and keep it
+     * until the event ends — closeEvent, deleting the active event, reset, or staff "Putuskan".
+     */
+    fun onBoothStart() {
+        appScope.launch { runCatching { printQueue.openForBooth() }.onFailure { AppLog.e("Printer", "Booth start connect", it) } }
     }
 
     /** The welcome screen of an event opened (F01 warm-up, D63): start the server, connect the printer. */

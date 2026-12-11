@@ -52,7 +52,6 @@ class ReadinessChecker(private val context: Context, private val container: AppC
             zone = ZoneId.systemDefault(),
             spareRolls = device.spareRolls,
             paperLow = device.paperLow,
-            autoReconnect = device.autoReconnect,
         )
     }
 
