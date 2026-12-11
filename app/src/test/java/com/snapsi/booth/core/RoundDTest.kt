@@ -49,7 +49,9 @@ class RoundDTest {
         val used = 30_000L - 14 * 260
         assertEquals(14, PaperRoll.stripsLeft(30, used, 245, 15))
         assertTrue(PaperRoll.isLow(14))
-        assertFalse(PaperRoll.isLow(15))
+        // 1.1.0 (D165): "at or below" the warning level.
+        assertTrue(PaperRoll.isLow(15))
+        assertFalse(PaperRoll.isLow(16))
         // Used more than the roll → 0 left, never negative.
         assertEquals(0, PaperRoll.stripsLeft(30, 40_000, 245, 15))
         assertEquals(1f, PaperRoll.usedFraction(30, 40_000))

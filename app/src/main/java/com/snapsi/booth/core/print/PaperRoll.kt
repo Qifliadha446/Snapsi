@@ -14,7 +14,7 @@ object PaperRoll {
     const val DOTS_PER_MM = 8.0
     const val DEFAULT_ROLL_M = 30
     const val DEFAULT_FEED_MM = 15
-    /** Default warning level: staff are warned below this many strips (a setting since 1.1.0). */
+    /** Default warning level: staff are warned at or below this many strips (a setting since 1.1.0). */
     const val LOW_STRIPS = 15
     /** Default "strips per roll" when staff switch the roll size to strips (only a starting value). */
     const val DEFAULT_STRIPS_PER_ROLL = 120
@@ -65,7 +65,8 @@ object PaperRoll {
         return (capacityMm - left.toLong() * perStripMm.coerceAtLeast(1)).coerceAtLeast(0)
     }
 
-    fun isLow(stripsLeft: Int, threshold: Int = LOW_STRIPS): Boolean = stripsLeft < threshold
+    /** At or below the warning level (D165); level 0 = never warn. */
+    fun isLow(stripsLeft: Int, threshold: Int = LOW_STRIPS): Boolean = threshold > 0 && stripsLeft <= threshold
 
     /** Warn about spare rolls only when the paper on the printer is low too. */
     fun spareWarning(spareRolls: Int, paperLow: Boolean): Boolean = paperLow && spareRolls <= SPARE_WARN_AT

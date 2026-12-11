@@ -49,7 +49,12 @@ data class StartBlockers(val device: List<ReadyCheck>, val event: List<EventChec
 }
 
 /** 1.1.0 soft warnings: shown on the readiness screen and dashboard, but "mulai booth" doesn't warn about them. */
-enum class SoftWarning { SPARE_ROLLS_LOW }
+enum class SoftWarning {
+    /** Paper low and only one spare roll left. */
+    SPARE_ROLLS_LOW,
+    /** Paper low and no spare roll at all ("Kertas hampir habis dan tidak ada rol cadangan"). */
+    NO_SPARE_ROLL,
+}
 
 /** One row: green ([ok]) or red with a fix button. */
 data class ReadyItem(val check: ReadyCheck, val ok: Boolean)
@@ -64,7 +69,7 @@ object Readiness {
     fun evaluate(i: ReadinessInput): List<ReadyItem> = listOf(
         ReadyItem(ReadyCheck.PRINTER, i.printerSetUp && i.printerConnected),
         ReadyItem(ReadyCheck.TEST_PRINT, i.lastTestPrintAt > 0 && sameDay(i.lastTestPrintAt, i.now, i.zone)),
-        // 1.1.0: above the warning level and a spare roll in stock (was: strips left > 0).
+        // 1.1.0 (D165): red only when the roll is empty or at/below the warning level. Spare rolls never turn it red.
         ReadyItem(ReadyCheck.PAPER, i.stripsLeft > 0 && i.stripsLeft > i.paperWarnAt && i.spareRolls >= 1),
         ReadyItem(ReadyCheck.WIFI, i.hasWifiAddress && i.downloadTestOk),
         ReadyItem(ReadyCheck.CAMERA, i.cameraPermission && i.cameraCount > 0),
@@ -72,9 +77,9 @@ object Readiness {
         ReadyItem(ReadyCheck.BATTERY, i.charging || i.batteryPercent >= MIN_BATTERY),
     )
 
-    /** Soft warnings: spare rolls ≤ 1 while the paper is low. */
+    /** Soft warnings: no spare roll, or only one, while the paper is low. Never a red check. */
     fun softWarnings(i: ReadinessInput): List<SoftWarning> = buildList {
-        if (com.snapsi.booth.core.print.PaperRoll.spareWarning(i.spareRolls, i.paperLow)) add(SoftWarning.SPARE_ROLLS_LOW)
+        if (com.snapsi.booth.core.print.PaperRoll.spareWarning(i.spareRolls, i.paperLow)) add(if (i.spareRolls <= 0) SoftWarning.NO_SPARE_ROLL else SoftWarning.SPARE_ROLLS_LOW)
     }
 
     /**

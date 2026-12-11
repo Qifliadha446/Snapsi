@@ -215,7 +215,8 @@ class V11Test {
         assertEquals(2, PaperRoll.sparesAfterNewRoll(3))
         assertEquals(0, PaperRoll.sparesAfterNewRoll(0))
         assertTrue(PaperRoll.isLow(14, 15))
-        assertFalse(PaperRoll.isLow(15, 15))
+        assertTrue(PaperRoll.isLow(15, 15)) // at the level counts (D165)
+        assertFalse(PaperRoll.isLow(16, 15))
         assertTrue(PaperRoll.isLow(29, 30))
         assertFalse(PaperRoll.isLow(5, 0)) // level 0 = never warn
         assertTrue(PaperRoll.spareWarning(1, paperLow = true))
@@ -357,7 +358,8 @@ class V11Test {
         assertTrue(Readiness.softWarnings(base.copy(spareRolls = 1, paperLow = false)).isEmpty())
         // The "paper low" soft warning never changes the seven red/green checks…
         assertEquals(Readiness.evaluate(base), Readiness.evaluate(base.copy(paperLow = true)))
-        // …but since the guide (D165) no spare roll at all turns the paper check red.
-        assertFalse(Readiness.evaluate(base.copy(spareRolls = 0)).first { it.check == ReadyCheck.PAPER }.ok)
+        // …and spare rolls never do either (D165), not even none at all.
+        assertTrue(Readiness.evaluate(base.copy(spareRolls = 0)).first { it.check == ReadyCheck.PAPER }.ok)
+        assertEquals(listOf(SoftWarning.NO_SPARE_ROLL), Readiness.softWarnings(base.copy(spareRolls = 0, paperLow = true)))
     }
 }
