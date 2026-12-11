@@ -127,7 +127,7 @@ fun rememberStartBooth(nav: NavHostController): () -> Unit {
     val container = appContainer()
     val kiosk = LocalKiosk.current
     val scope = rememberCoroutineScope()
-    var blockers by remember { mutableStateOf<com.snapsi.booth.core.readiness.StartBlockers?>(null) }
+    var blockers by remember { mutableStateOf<com.snapsi.booth.core.readiness.ReadySummary?>(null) }
     var blockedEvent by remember { mutableStateOf<String?>(null) }
     var confirmAnyway by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
@@ -175,7 +175,8 @@ fun rememberStartBooth(nav: NavHostController): () -> Unit {
                 val ev = runCatching { container.readiness.gatherEvent() }.getOrNull()
                 val eventItems = ev?.let { (e, f) -> Readiness.evaluateEvent(e.config, f) }.orEmpty()
                 checking = false
-                val b = Readiness.startBlockers(items, eventItems)
+                // The shared count: same red items as Cek kesiapan and the dashboard card; optional ones never block.
+                val b = Readiness.summary(items, eventItems)
                 blockedEvent = ev?.first?.id
                 if (b.isEmpty) go() else blockers = b
             }

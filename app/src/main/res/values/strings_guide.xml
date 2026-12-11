@@ -102,7 +102,7 @@
     <string name="g11_status_done">✓ done</string>
     <string name="g11_status_skipped">skipped</string>
     <string name="g11_status_missing">not yet</string>
-    <string name="g11_status_todo">not yet</string>
+    <string name="g11_status_todo">optional</string>
     <string name="g11_save_check">Save &amp; check readiness</string>
     <string name="g11_card_title">Event setup %1$d/%2$d</string>
     <string name="g11_card_ok">All required steps are done.</string>
@@ -123,16 +123,18 @@
     <string name="g11_check_qris_bad">Guests pay but there is no valid QRIS</string>
     <string name="g11_check_idle">Idle screen</string>
     <string name="g11_check_idle_ok">Set</string>
-    <string name="g11_check_idle_bad">Not set or skipped yet</string>
     <string name="g11_check_survey">Survey &amp; consent</string>
     <string name="g11_check_survey_ok">Checked</string>
-    <string name="g11_check_survey_bad">Not checked or skipped yet</string>
     <string name="g11_ready_paper_warn">%1$d strips left — at or below the warning level (%2$d)</string>
-    <string name="g11_ready_paper_spare">No spare roll in stock — set it in Paper setup</string>
     <string name="g11_start_missing_title">Not complete yet</string>
     <string name="g11_start_missing_body">This is still missing:</string>
     <string name="g11_complete">Complete it</string>
     <string name="g11_start_confirm_title">Start anyway?</string>
     <string name="g11_start_confirm_body">Guests may run into problems because of what is missing.</string>
     <string name="g11_start_confirm_yes">Yes, start anyway</string>
+    <string name="g11_confirmed">Used for this event</string>
+    <string name="g11_check_unconfirmed">Not confirmed in Set up event yet</string>
+    <string name="g11_check_optional_open">Not set yet</string>
+    <string name="g11_set">set up</string>
+    <string name="g11_soft_no_spare">Paper is almost out and there is no spare roll.</string>
 </resources>

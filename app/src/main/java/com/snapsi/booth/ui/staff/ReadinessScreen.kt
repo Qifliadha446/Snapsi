@@ -24,6 +24,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -73,7 +75,13 @@ import kotlinx.coroutines.launch
 data class ReadyRow(val check: ReadyCheck, val ok: Boolean, val detail: String)
 
 /** 1.1.0: one row of the "Acara" group as shown (stateless). */
-data class EventRow(val check: com.snapsi.booth.core.readiness.EventCheck, val ok: Boolean, val detail: String)
+data class EventRow(val check: com.snapsi.booth.core.readiness.EventCheck, val state: com.snapsi.booth.core.readiness.CheckState, val detail: String)
+
+/** The shared count ([Readiness.summary]) for rows as shown: Cek kesiapan, the dashboard card and mulai booth agree. */
+fun readySummary(rows: List<ReadyRow>, eventRows: List<EventRow>): com.snapsi.booth.core.readiness.ReadySummary = Readiness.summary(
+    rows.map { com.snapsi.booth.core.readiness.ReadyItem(it.check, it.ok) },
+    eventRows.map { com.snapsi.booth.core.readiness.EventReadyItem(it.check, it.state) },
+)
 
 /** "cek kesiapan booth" (V1, mockup S8): seven checks, green or red with a fix button each; "mulai booth" warns only. */
 @Composable
@@ -108,7 +116,7 @@ fun ReadinessScreen(nav: NavHostController) {
             rows = rows,
             soft = soft,
             eventRows = eventRows,
-            // 1.1.0: a red "Acara" row opens the matching "Siapkan acara" step.
+            // 1.1.0: an "Acara" row opens the matching "Siapkan acara" step.
             onFixEvent = { check -> eventData?.first?.id?.let { nav.navigate(Routes.setup(it, check.step.key)) } },
             loading = busy,
             message = message,
@@ -150,8 +158,7 @@ fun readyRows(i: ReadinessInput): List<ReadyRow> {
                 item.ok -> stringResource(R.string.v1_ready_paper_ok, i.stripsLeft) +
                     if (i.spareRolls != Int.MAX_VALUE) " · " + stringResource(R.string.p11_spare_line, i.spareRolls) else ""
                 i.stripsLeft <= 0 -> stringResource(R.string.v1_ready_paper_empty)
-                i.stripsLeft <= i.paperWarnAt -> stringResource(R.string.g11_ready_paper_warn, i.stripsLeft, i.paperWarnAt)
-                else -> stringResource(R.string.g11_ready_paper_spare)
+                else -> stringResource(R.string.g11_ready_paper_warn, i.stripsLeft, i.paperWarnAt)
             }
             ReadyCheck.WIFI -> stringResource(if (!i.hasWifiAddress) R.string.v1_ready_wifi_none else if (i.downloadTestOk) R.string.v1_ready_wifi_ok else R.string.v1_ready_wifi_fail)
             ReadyCheck.CAMERA -> if (!i.cameraPermission) stringResource(R.string.v1_ready_camera_perm) else if (i.cameraCount == 0) stringResource(R.string.v1_ready_camera_none) else stringResource(R.string.v1_ready_camera_ok, i.cameraCount)
@@ -166,18 +173,29 @@ fun readyRows(i: ReadinessInput): List<ReadyRow> {
 @Composable
 fun eventRows(e: com.snapsi.booth.data.repo.Event, f: com.snapsi.booth.core.setup.SetupFacts): List<EventRow> {
     val c = e.config
+    val setup = com.snapsi.booth.core.setup.EventSetup
     return Readiness.evaluateEvent(c, f).map { item ->
-        val detail = when (item.check) {
-            com.snapsi.booth.core.readiness.EventCheck.NAME -> if (item.ok) f.name else stringResource(R.string.g11_check_name_bad)
-            com.snapsi.booth.core.readiness.EventCheck.LAYOUTS -> if (item.ok) stringResource(R.string.g11_layouts_count, f.layoutCount) else stringResource(R.string.g11_check_layouts_bad)
-            com.snapsi.booth.core.readiness.EventCheck.PACKAGES -> stringResource(if (item.ok) R.string.g11_check_packages_ok else R.string.g11_check_packages_bad)
-            com.snapsi.booth.core.readiness.EventCheck.QRIS -> stringResource(
-                if (!com.snapsi.booth.core.setup.EventSetup.paid(c)) R.string.g11_check_qris_free else if (item.ok) R.string.g11_check_qris_ok else R.string.g11_check_qris_bad,
-            )
-            com.snapsi.booth.core.readiness.EventCheck.IDLE -> stringResource(if (item.ok) R.string.g11_check_idle_ok else R.string.g11_check_idle_bad)
-            com.snapsi.booth.core.readiness.EventCheck.SURVEY -> stringResource(if (item.ok) R.string.g11_check_survey_ok else R.string.g11_check_survey_bad)
+        val detail = when (item.state) {
+            com.snapsi.booth.core.readiness.CheckState.SKIPPED -> stringResource(R.string.g11_status_skipped)
+            com.snapsi.booth.core.readiness.CheckState.OPTIONAL -> stringResource(R.string.g11_check_optional_open)
+            com.snapsi.booth.core.readiness.CheckState.OK -> when (item.check) {
+                com.snapsi.booth.core.readiness.EventCheck.NAME -> f.name
+                com.snapsi.booth.core.readiness.EventCheck.LAYOUTS -> stringResource(R.string.g11_layouts_count, f.layoutCount)
+                com.snapsi.booth.core.readiness.EventCheck.PACKAGES -> stringResource(R.string.g11_check_packages_ok)
+                com.snapsi.booth.core.readiness.EventCheck.QRIS -> stringResource(if (!setup.paid(c)) R.string.g11_check_qris_free else R.string.g11_check_qris_ok)
+                com.snapsi.booth.core.readiness.EventCheck.IDLE -> stringResource(R.string.g11_check_idle_ok)
+                com.snapsi.booth.core.readiness.EventCheck.SURVEY -> stringResource(R.string.g11_check_survey_ok)
+            }
+            // Red: say what is wrong, or that the guide step still needs "Pakai ini".
+            com.snapsi.booth.core.readiness.CheckState.PROBLEM -> when {
+                item.check == com.snapsi.booth.core.readiness.EventCheck.NAME && !setup.nameValid(f.name) -> stringResource(R.string.g11_check_name_bad)
+                item.check == com.snapsi.booth.core.readiness.EventCheck.LAYOUTS && f.layoutCount < 1 -> stringResource(R.string.g11_check_layouts_bad)
+                item.check == com.snapsi.booth.core.readiness.EventCheck.PACKAGES -> stringResource(R.string.g11_check_packages_bad)
+                item.check == com.snapsi.booth.core.readiness.EventCheck.QRIS && !f.qrisValid -> stringResource(R.string.g11_check_qris_bad)
+                else -> stringResource(R.string.g11_check_unconfirmed)
+            }
         }
-        EventRow(item.check, item.ok, detail)
+        EventRow(item.check, item.state, detail)
     }
 }
 
@@ -195,6 +213,7 @@ fun eventCheckTitle(c: com.snapsi.booth.core.readiness.EventCheck): Int = when (
 fun softLines(i: ReadinessInput): List<String> = Readiness.softWarnings(i).map { w ->
     when (w) {
         com.snapsi.booth.core.readiness.SoftWarning.SPARE_ROLLS_LOW -> stringResource(R.string.p11_soft_spare, i.spareRolls)
+        com.snapsi.booth.core.readiness.SoftWarning.NO_SPARE_ROLL -> stringResource(R.string.g11_soft_no_spare)
     }
 }
 
@@ -224,13 +243,22 @@ fun ReadinessContent(
             Text(stringResource(R.string.v1_ready_sub), style = MaterialTheme.typography.bodyLarge)
             if (loading && rows.isEmpty()) Box(Modifier.fillMaxWidth().padding(BoothSpace.l), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-            // 1.1.0: two groups, "Acara" (this event) and "Perangkat" (this tablet).
+            // The same count as the dashboard card and the mulai booth dialog.
+            if (rows.isNotEmpty()) {
+                val sum = readySummary(rows, eventRows)
+                Text(
+                    if (sum.isEmpty) stringResource(R.string.v1_ready_all_ok) else stringResource(R.string.v1_ready_n_problems, sum.problems, sum.total),
+                    style = MaterialTheme.typography.titleMedium, color = if (sum.isEmpty) BoothTheme.colors.success else MaterialTheme.colorScheme.primary,
+                )
+            }
+            // 1.1.0: two groups, "Acara" (this event) and "Perangkat" (this tablet). Only required items are red.
             if (eventRows.isNotEmpty()) {
                 GroupTitle(stringResource(R.string.g11_group_event))
                 eventRows.forEach { r ->
                     CheckRowCard(
                         stringResource(eventCheckTitle(r.check)) + if (r.check.required) "" else "  ·  " + stringResource(R.string.g11_optional),
-                        r.detail, r.ok, Icons.Rounded.Build, stringResource(R.string.v1_fix), enabled = !loading,
+                        r.detail, r.state, Icons.Rounded.Build,
+                        stringResource(if (r.state == com.snapsi.booth.core.readiness.CheckState.OPTIONAL) R.string.g11_set else R.string.v1_fix), enabled = !loading,
                     ) { onFixEvent(r.check) }
                 }
                 GroupTitle(stringResource(R.string.g11_group_device))
@@ -267,44 +295,61 @@ private fun GroupTitle(text: String) {
 private fun ReadyRowCard(r: ReadyRow, enabled: Boolean, onFix: () -> Unit) {
     val battery = r.check == ReadyCheck.BATTERY
     CheckRowCard(
-        stringResource(readyTitle(r.check)), r.detail, r.ok, if (battery) Icons.Rounded.Refresh else Icons.Rounded.Build,
+        stringResource(readyTitle(r.check)), r.detail, if (r.ok) com.snapsi.booth.core.readiness.CheckState.OK else com.snapsi.booth.core.readiness.CheckState.PROBLEM, if (battery) Icons.Rounded.Refresh else Icons.Rounded.Build,
         stringResource(if (battery) R.string.v1_recheck else R.string.v1_fix), enabled, onFix,
     )
 }
 
-/** One green/red check with its fix button (device and event rows). */
+/**
+ * One check row (device and event): green ✓ (OK), green ⏩ "dilewati" (SKIPPED), neutral grey "opsional" with a
+ * quiet "atur" (OPTIONAL), or red with "perbaiki" (PROBLEM — required items only).
+ */
 @Composable
-private fun CheckRowCard(title: String, detail: String, ok: Boolean, fixIcon: ImageVector, fixLabel: String, enabled: Boolean, onFix: () -> Unit) {
+private fun CheckRowCard(title: String, detail: String, state: com.snapsi.booth.core.readiness.CheckState, fixIcon: ImageVector, fixLabel: String, enabled: Boolean, onFix: () -> Unit) {
     val c = BoothTheme.colors
     val scheme = MaterialTheme.colorScheme
+    val red = state == com.snapsi.booth.core.readiness.CheckState.PROBLEM
+    val optional = state == com.snapsi.booth.core.readiness.CheckState.OPTIONAL
     // Phones: the fix button goes under the text so the explanation keeps the full width.
     val wide = BoothTheme.dims.isTablet
     val fix: @Composable () -> Unit = {
-        Button(
+        if (red) Button(
             onClick = onFix, enabled = enabled, shape = BoothTheme.shapes.pill,
             colors = ButtonDefaults.buttonColors(containerColor = scheme.primary),
             modifier = Modifier.heightIn(min = 48.dp),
         ) {
             Icon(fixIcon, null, Modifier.size(18.dp))
             Text(fixLabel, modifier = Modifier.padding(start = BoothSpace.xs))
-        }
+        } else androidx.compose.material3.TextButton(onClick = onFix, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp)) { Text(fixLabel) }
     }
     Row(
-        Modifier.fillMaxWidth().clip(BoothTheme.shapes.cardSmall).background(if (ok) scheme.surface else c.problemSoft)
-            .then(if (ok) Modifier.border(1.dp, scheme.outlineVariant, BoothTheme.shapes.cardSmall) else Modifier)
+        Modifier.fillMaxWidth().clip(BoothTheme.shapes.cardSmall).background(if (red) c.problemSoft else scheme.surface)
+            .then(if (red) Modifier else Modifier.border(1.dp, scheme.outlineVariant, BoothTheme.shapes.cardSmall))
             .padding(BoothSpace.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(BoothSpace.s),
     ) {
         Box(
-            Modifier.size(40.dp).clip(BoothTheme.shapes.round).background(if (ok) c.success else scheme.primary),
+            Modifier.size(40.dp).clip(BoothTheme.shapes.round).background(
+                when (state) { com.snapsi.booth.core.readiness.CheckState.OK, com.snapsi.booth.core.readiness.CheckState.SKIPPED -> c.success; com.snapsi.booth.core.readiness.CheckState.OPTIONAL -> scheme.outline; com.snapsi.booth.core.readiness.CheckState.PROBLEM -> scheme.primary },
+            ),
             contentAlignment = Alignment.Center,
-        ) { Icon(if (ok) Icons.Rounded.Check else Icons.Rounded.Close, null, tint = scheme.onPrimary) }
+        ) {
+            Icon(
+                when (state) {
+                    com.snapsi.booth.core.readiness.CheckState.OK -> Icons.Rounded.Check
+                    com.snapsi.booth.core.readiness.CheckState.SKIPPED -> Icons.Rounded.FastForward
+                    com.snapsi.booth.core.readiness.CheckState.OPTIONAL -> Icons.Rounded.RadioButtonUnchecked
+                    com.snapsi.booth.core.readiness.CheckState.PROBLEM -> Icons.Rounded.Close
+                },
+                null, tint = scheme.onPrimary,
+            )
+        }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(detail, style = MaterialTheme.typography.bodyMedium, color = if (ok) scheme.onSurfaceVariant else scheme.primary)
-            if (!ok && !wide) Box(Modifier.padding(top = BoothSpace.xs)) { fix() }
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = if (red) scheme.primary else scheme.onSurfaceVariant)
+            if ((red || optional) && !wide) Box(Modifier.padding(top = BoothSpace.xs)) { fix() }
         }
-        if (!ok && wide) fix()
+        if ((red || optional) && wide) fix()
     }
 }

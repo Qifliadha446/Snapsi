@@ -122,6 +122,8 @@ data class DashboardState(
     val setupTotal: Int = com.snapsi.booth.core.setup.EventSetup.STEPS.size,
     val setupComplete: Boolean = false,
     val setupMissing: String? = null,
+    /** 1.1.0: the active event's "Acara" checks, counted with the device checks in the readiness card. */
+    val eventReadiness: List<EventRow> = emptyList(),
 )
 
 /** V1 staff home: event + switch, live stats, "mulai booth", readiness card, tiles, "selesai acara". */
@@ -195,6 +197,7 @@ fun DashboardScreen(nav: NavHostController) {
                 setupDone = if (event != null && setupFacts != null) setup.doneCount(event.config, setupFacts!!) else null,
                 setupComplete = setupMissing.isEmpty(),
                 setupMissing = setupMissing.joinToString(", "),
+                eventReadiness = if (event != null && setupFacts != null) eventRows(event, setupFacts!!) else emptyList(),
             ),
             onSetup = { activeId?.let { nav.navigate(Routes.setup(it)) } },
             onPaper = { paperSetup = true },
@@ -297,7 +300,8 @@ fun DashboardContent(
                     Row(horizontalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
                         row.forEachIndexed { i, (label, value, icon) ->
                             val paper = rowIndex * perRow + i == 3
-                            val warn = paper && (PaperRoll.isLow(state.stripsLeft, state.paperLowLevel) || state.spareLow)
+                            // D165: red only when empty or at/below the warning level; spare rolls alone never turn it red.
+                            val warn = paper && (state.stripsLeft <= 0 || PaperRoll.isLow(state.stripsLeft, state.paperLowLevel))
                             // 1.1.0: tapping "sisa kertas" opens "Atur kertas".
                             StatCard(
                                 if (paper) label + "\n" + stringResource(R.string.p11_spare_line, state.spareRolls) else label, value, icon, warn, Modifier.weight(1f),
@@ -308,10 +312,10 @@ fun DashboardContent(
                 }
             }
         }
-        if (state.spareLow) Text(stringResource(R.string.p11_spare_warning, state.spareRolls), style = MaterialTheme.typography.bodyMedium, color = scheme.primary)
+        if (state.spareLow) Text(if (state.spareRolls <= 0) stringResource(R.string.g11_soft_no_spare) else stringResource(R.string.p11_spare_warning, state.spareRolls), style = MaterialTheme.typography.bodyMedium, color = scheme.primary)
         state.printerLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.primary) }
         PillButton(stringResource(R.string.v1_start_booth), onStart, Modifier.fillMaxWidth().heightIn(min = 72.dp), kind = PillKind.Red, icon = Icons.Rounded.CameraAlt, arrow = true, enabled = state.eventName != null)
-        ReadinessCard(state.readiness, onReadiness)
+        ReadinessCard(state.readiness, state.eventReadiness, onReadiness)
         if (state.softWarnings.isNotEmpty()) SoftWarningsCard(state.softWarnings)
         Row(horizontalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
             TextButton(onClick = onMedia) { Icon(Icons.Rounded.PhotoLibrary, null); Text(stringResource(R.string.media_event_list), modifier = Modifier.padding(start = BoothSpace.xs)) }
@@ -350,9 +354,12 @@ private fun StatCard(label: String, value: String, icon: ImageVector, warn: Bool
 }
 
 @Composable
-private fun ReadinessCard(rows: List<ReadyRow>?, onOpen: () -> Unit) {
+private fun ReadinessCard(rows: List<ReadyRow>?, eventRows: List<EventRow>, onOpen: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val bad = rows?.filter { !it.ok }.orEmpty()
+    // The shared count (same as Cek kesiapan and the mulai booth dialog); optional items never count.
+    val sum = rows?.let { readySummary(it, eventRows) }
+    val bad = eventRows.filter { it.state.isProblem }.map { stringResource(eventCheckTitle(it.check)) + " — " + it.detail } +
+        rows?.filter { !it.ok }.orEmpty().map { stringResource(readyTitle(it.check)) + " — " + it.detail }
     Column(
         Modifier.fillMaxWidth().clip(BoothTheme.shapes.cardSmall)
             .background(if (rows != null && bad.isEmpty()) BoothTheme.colors.okSoft else if (rows == null) scheme.surfaceVariant else BoothTheme.colors.problemSoft)
@@ -365,13 +372,13 @@ private fun ReadinessCard(rows: List<ReadyRow>?, onOpen: () -> Unit) {
                 when {
                     rows == null -> stringResource(R.string.v1_checking)
                     bad.isEmpty() -> stringResource(R.string.v1_ready_all_ok)
-                    else -> stringResource(R.string.v1_ready_n_problems, bad.size, rows.size)
+                    else -> stringResource(R.string.v1_ready_n_problems, sum!!.problems, sum.total)
                 },
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
             )
             Text(stringResource(R.string.v1_ready_open), color = scheme.primary, style = MaterialTheme.typography.labelLarge)
         }
-        bad.forEach { Text("•  " + stringResource(readyTitle(it.check)) + " — " + it.detail, style = MaterialTheme.typography.bodySmall, color = scheme.primary) }
+        bad.forEach { Text("•  " + it, style = MaterialTheme.typography.bodySmall, color = scheme.primary) }
     }
 }
 

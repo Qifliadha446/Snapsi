@@ -102,7 +102,7 @@
     <string name="g11_status_done">✓ selesai</string>
     <string name="g11_status_skipped">dilewati</string>
     <string name="g11_status_missing">belum</string>
-    <string name="g11_status_todo">belum</string>
+    <string name="g11_status_todo">opsional</string>
     <string name="g11_save_check">Simpan &amp; cek kesiapan</string>
     <string name="g11_card_title">Setup acara %1$d/%2$d</string>
     <string name="g11_card_ok">Semua langkah wajib sudah selesai.</string>
@@ -123,16 +123,18 @@
     <string name="g11_check_qris_bad">Tamu membayar tapi belum ada QRIS yang valid</string>
     <string name="g11_check_idle">Layar idle</string>
     <string name="g11_check_idle_ok">Sudah diatur</string>
-    <string name="g11_check_idle_bad">Belum diatur atau dilewati</string>
     <string name="g11_check_survey">Survei &amp; persetujuan</string>
     <string name="g11_check_survey_ok">Sudah dicek</string>
-    <string name="g11_check_survey_bad">Belum dicek atau dilewati</string>
     <string name="g11_ready_paper_warn">Sisa %1$d strip — di bawah batas peringatan (%2$d)</string>
-    <string name="g11_ready_paper_spare">Belum ada rol cadangan — atur di Atur kertas</string>
     <string name="g11_start_missing_title">Belum lengkap</string>
     <string name="g11_start_missing_body">Ini masih kurang:</string>
     <string name="g11_complete">Lengkapi</string>
     <string name="g11_start_confirm_title">Yakin tetap mulai?</string>
     <string name="g11_start_confirm_body">Tamu bisa mengalami masalah karena hal yang masih kurang.</string>
     <string name="g11_start_confirm_yes">Ya, tetap mulai</string>
+    <string name="g11_confirmed">Sudah dipakai untuk acara ini</string>
+    <string name="g11_check_unconfirmed">Belum dikonfirmasi di Siapkan acara</string>
+    <string name="g11_check_optional_open">Belum diatur</string>
+    <string name="g11_set">atur</string>
+    <string name="g11_soft_no_spare">Kertas hampir habis dan tidak ada rol cadangan.</string>
 </resources>
