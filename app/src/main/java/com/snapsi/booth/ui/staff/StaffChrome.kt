@@ -117,29 +117,50 @@ fun StaffModePill(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * "Mulai booth": checks readiness, warns (never blocks) when something is red, then turns kiosk on (screen
- * pinning unless test mode) and opens the guest idle screen. Returns the function to call.
+ * "Mulai booth": checks readiness, then turns kiosk on (screen pinning unless test mode) and opens the guest idle
+ * screen. 1.1.0 (D163): with a red REQUIRED item (device checks, or the event's name, layouts, packages, QRIS) a
+ * dialog lists what's missing — "Lengkapi" (default) or "Tetap mulai", which asks a second time. Optional event
+ * items (idle screen, survey) never block. Returns the function to call.
  */
 @Composable
 fun rememberStartBooth(nav: NavHostController): () -> Unit {
     val container = appContainer()
     val kiosk = LocalKiosk.current
     val scope = rememberCoroutineScope()
-    var problems by remember { mutableStateOf<List<ReadyCheck>?>(null) }
+    var blockers by remember { mutableStateOf<com.snapsi.booth.core.readiness.StartBlockers?>(null) }
+    var blockedEvent by remember { mutableStateOf<String?>(null) }
+    var confirmAnyway by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
     val go: () -> Unit = { container.onBoothStart(); kiosk.turnOn { nav.resetTo(Routes.WELCOME) } }
-    problems?.let { list ->
+    blockers?.let { b ->
         AlertDialog(
-            onDismissRequest = { problems = null },
-            title = { Text(stringResource(R.string.v1_start_warn_title)) },
+            onDismissRequest = { blockers = null },
+            title = { Text(stringResource(R.string.g11_start_missing_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(BoothSpace.xs)) {
-                    Text(stringResource(R.string.v1_start_warn_body))
-                    list.forEach { Text("•  " + stringResource(readyTitle(it)), color = MaterialTheme.colorScheme.primary) }
+                    Text(stringResource(R.string.g11_start_missing_body))
+                    b.event.forEach { Text("•  " + stringResource(eventCheckTitle(it)), color = MaterialTheme.colorScheme.primary) }
+                    b.device.forEach { Text("•  " + stringResource(readyTitle(it)), color = MaterialTheme.colorScheme.primary) }
                 }
             },
-            confirmButton = { TextButton(onClick = { problems = null; go() }) { Text(stringResource(R.string.v1_start_anyway)) } },
-            dismissButton = { TextButton(onClick = { problems = null; nav.navigate(Routes.READINESS) }) { Text(stringResource(R.string.v1_check_first)) } },
+            // "Lengkapi" is the default: the guide step of the first missing event item, else the readiness screen.
+            confirmButton = {
+                androidx.compose.material3.Button(onClick = {
+                    blockers = null
+                    val id = blockedEvent
+                    if (b.event.isNotEmpty() && id != null) nav.navigate(Routes.setup(id, b.event.first().step.key)) else nav.navigate(Routes.READINESS)
+                }) { Text(stringResource(R.string.g11_complete)) }
+            },
+            dismissButton = { TextButton(onClick = { blockers = null; confirmAnyway = true }) { Text(stringResource(R.string.v1_start_anyway)) } },
+        )
+    }
+    if (confirmAnyway) {
+        AlertDialog(
+            onDismissRequest = { confirmAnyway = false },
+            title = { Text(stringResource(R.string.g11_start_confirm_title)) },
+            text = { Text(stringResource(R.string.g11_start_confirm_body)) },
+            confirmButton = { androidx.compose.material3.Button(onClick = { confirmAnyway = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmAnyway = false; go() }) { Text(stringResource(R.string.g11_start_confirm_yes)) } },
         )
     }
     if (checking) {
@@ -151,9 +172,12 @@ fun rememberStartBooth(nav: NavHostController): () -> Unit {
             checking = true
             scope.launch {
                 val items = runCatching { Readiness.evaluate(container.readiness.gather()) }.getOrDefault(emptyList())
+                val ev = runCatching { container.readiness.gatherEvent() }.getOrNull()
+                val eventItems = ev?.let { (e, f) -> Readiness.evaluateEvent(e.config, f) }.orEmpty()
                 checking = false
-                val bad = Readiness.problems(items)
-                if (bad.isEmpty()) go() else problems = bad
+                val b = Readiness.startBlockers(items, eventItems)
+                blockedEvent = ev?.first?.id
+                if (b.isEmpty) go() else blockers = b
             }
         }
     }
