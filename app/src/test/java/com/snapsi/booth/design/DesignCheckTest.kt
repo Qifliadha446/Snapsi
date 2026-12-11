@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -261,6 +260,11 @@ class DesignCheckTest(private val size: String, private val qualifiers: String, 
                     sessionsToday = 37, revenueToday = 925_000, stripsToday = 61, stripsLeft = 12,
                     readiness = listOf(ReadyRow(ReadyCheck.PRINTER, true, "Terhubung"), ReadyRow(ReadyCheck.TEST_PRINT, false, "Belum ada tes cetak hari ini")),
                     setupDone = 7, setupComplete = false, setupMissing = "Pembayaran",
+                    eventReadiness = listOf(
+                        EventRow(EventCheck.NAME, com.snapsi.booth.core.readiness.CheckState.OK, "Snapsi x Ayu & Bima"),
+                        EventRow(EventCheck.QRIS, com.snapsi.booth.core.readiness.CheckState.PROBLEM, "Tamu membayar tapi belum ada QRIS yang valid"),
+                        EventRow(EventCheck.SURVEY, com.snapsi.booth.core.readiness.CheckState.OPTIONAL, "Belum diatur"),
+                    ),
                 ),
                 onSwitch = {}, onNewEvent = noop, onStart = noop, onReadiness = noop, onTile = {}, onMedia = noop, onSlideshow = noop, onEndEvent = noop, modifier = m,
             )
@@ -271,12 +275,12 @@ class DesignCheckTest(private val size: String, private val qualifiers: String, 
         StaffScaffold(rememberNavController(), "Cek kesiapan", StaffDest.READY, onBack = noop) { m ->
             ReadinessContent(
                 eventRows = listOf(
-                    EventRow(EventCheck.NAME, true, "Snapsi x Ayu & Bima"),
-                    EventRow(EventCheck.LAYOUTS, true, "2 layout dipilih"),
-                    EventRow(EventCheck.PACKAGES, true, "Sudah dipilih"),
-                    EventRow(EventCheck.QRIS, false, "Tamu membayar tapi belum ada QRIS yang valid"),
-                    EventRow(EventCheck.IDLE, true, "Sudah diatur"),
-                    EventRow(EventCheck.SURVEY, false, "Belum dicek atau dilewati"),
+                    EventRow(EventCheck.NAME, com.snapsi.booth.core.readiness.CheckState.OK, "Snapsi x Ayu & Bima"),
+                    EventRow(EventCheck.LAYOUTS, com.snapsi.booth.core.readiness.CheckState.OK, "2 layout dipilih"),
+                    EventRow(EventCheck.PACKAGES, com.snapsi.booth.core.readiness.CheckState.OK, "Sudah dipilih"),
+                    EventRow(EventCheck.QRIS, com.snapsi.booth.core.readiness.CheckState.PROBLEM, "Tamu membayar tapi belum ada QRIS yang valid"),
+                    EventRow(EventCheck.IDLE, com.snapsi.booth.core.readiness.CheckState.SKIPPED, "dilewati"),
+                    EventRow(EventCheck.SURVEY, com.snapsi.booth.core.readiness.CheckState.OPTIONAL, "Belum diatur"),
                 ),
                 rows = listOf(
                     ReadyRow(ReadyCheck.PRINTER, true, "Terhubung"),
@@ -312,17 +316,30 @@ class DesignCheckTest(private val size: String, private val qualifiers: String, 
                 SetupStepContent(
                     index = 2, total = 10, title = "Template & frame",
                     help = "Layout strip yang bisa dipilih tamu (minimal 1). Impor frame sendiri (PNG/JPG) juga di sini.",
-                    required = true, current = listOf("2 layout dipilih", "•  strip klasik", "•  grid 2×2"),
+                    required = true, current = listOf("2 layout dipilih"),
                     problem = null, editing = false, onUse = noop, onEdit = noop, onCloseEditor = noop, onBack = noop, onSkip = null, onNext = noop, modifier = m,
                     preview = {
-                        androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(8f))) {
-                            cards.take(2).forEach { c ->
-                                c.preview?.let { androidx.compose.foundation.Image(it, null, Modifier.height(androidx.compose.ui.unit.Dp(140f)).aspectRatio(c.aspect)) }
+                        com.snapsi.booth.ui.setup.LayoutPreviews(cards.take(2).map { c ->
+                            com.snapsi.booth.ui.setup.LayoutPreview(c.title, c.aspect) { im ->
+                                c.preview?.let { androidx.compose.foundation.Image(it, null, im, contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
                             }
-                        }
+                        })
                     },
                 )
             }
+        }
+    }
+
+    /** A step already confirmed: "✓ Sudah dipakai" + Ubah, and only "Lanjut" at the bottom. */
+    @Test fun s05SetupConfirmed() = shot("s05e-setup-7-confirmed") {
+        StaffScaffold(rememberNavController(), "Siapkan acara", null, onBack = noop) { m ->
+            SetupStepContent(
+                index = 7, total = 10, title = "Suara",
+                help = "Suara hitung mundur, suara rana dan musik idle. Pakai tombol tes di Ubah.",
+                required = false, current = listOf("Hitung mundur: suara (Indonesia)", "Suara rana: aktif", "Musik idle: tidak ada file"),
+                problem = null, editing = false, onUse = noop, onEdit = noop, onCloseEditor = noop, onBack = noop, onSkip = noop, onNext = noop,
+                confirmed = true, modifier = m,
+            )
         }
     }
 
