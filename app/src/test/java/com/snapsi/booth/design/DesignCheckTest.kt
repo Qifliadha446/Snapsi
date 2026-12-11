@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -61,6 +62,13 @@ import com.snapsi.booth.ui.staff.StaffScaffold
 import com.snapsi.booth.ui.theme.BoothTheme
 import com.snapsi.booth.ui.theme.SnapsiTheme
 import com.snapsi.booth.ui.welcome.IdleContent
+import com.snapsi.booth.core.readiness.EventCheck
+import com.snapsi.booth.core.setup.SetupStep
+import com.snapsi.booth.core.setup.StepStatus
+import com.snapsi.booth.ui.setup.SetupStepContent
+import com.snapsi.booth.ui.setup.SetupSummaryContent
+import com.snapsi.booth.ui.setup.SummaryRow
+import com.snapsi.booth.ui.staff.EventRow
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -252,6 +260,7 @@ class DesignCheckTest(private val size: String, private val qualifiers: String, 
                     "Pernikahan Ayu & Bima", "12 Desember 2026", listOf("x" to "Ulang tahun Raka"),
                     sessionsToday = 37, revenueToday = 925_000, stripsToday = 61, stripsLeft = 12,
                     readiness = listOf(ReadyRow(ReadyCheck.PRINTER, true, "Terhubung"), ReadyRow(ReadyCheck.TEST_PRINT, false, "Belum ada tes cetak hari ini")),
+                    setupDone = 7, setupComplete = false, setupMissing = "Pembayaran",
                 ),
                 onSwitch = {}, onNewEvent = noop, onStart = noop, onReadiness = noop, onTile = {}, onMedia = noop, onSlideshow = noop, onEndEvent = noop, modifier = m,
             )
@@ -261,16 +270,94 @@ class DesignCheckTest(private val size: String, private val qualifiers: String, 
     @Test fun s02Readiness() = shot("s02-readiness") {
         StaffScaffold(rememberNavController(), "Cek kesiapan", StaffDest.READY, onBack = noop) { m ->
             ReadinessContent(
-                listOf(
+                eventRows = listOf(
+                    EventRow(EventCheck.NAME, true, "Snapsi x Ayu & Bima"),
+                    EventRow(EventCheck.LAYOUTS, true, "2 layout dipilih"),
+                    EventRow(EventCheck.PACKAGES, true, "Sudah dipilih"),
+                    EventRow(EventCheck.QRIS, false, "Tamu membayar tapi belum ada QRIS yang valid"),
+                    EventRow(EventCheck.IDLE, true, "Sudah diatur"),
+                    EventRow(EventCheck.SURVEY, false, "Belum dicek atau dilewati"),
+                ),
+                rows = listOf(
                     ReadyRow(ReadyCheck.PRINTER, true, "Terhubung"),
                     ReadyRow(ReadyCheck.TEST_PRINT, false, "Belum ada tes cetak hari ini — ketuk perbaiki untuk mencetak"),
-                    ReadyRow(ReadyCheck.PAPER, true, "Sekitar 84 strip tersisa"),
+                    ReadyRow(ReadyCheck.PAPER, true, "Sekitar 84 strip tersisa · Rol cadangan: 2"),
                     ReadyRow(ReadyCheck.WIFI, false, "Tes unduh gagal"),
                     ReadyRow(ReadyCheck.CAMERA, true, "2 kamera ditemukan"),
                     ReadyRow(ReadyCheck.STORAGE, true, "23 GB kosong"),
                     ReadyRow(ReadyCheck.BATTERY, true, "78 % • mengisi"),
                 ),
                 loading = false, message = null, onFix = {}, onStart = noop, modifier = m,
+            )
+        }
+    }
+
+    // ---- 1.1.0 "Siapkan acara" (guided per-event setup) ----
+
+    @Test fun s05SetupName() = shot("s05-setup-1-name") {
+        StaffScaffold(rememberNavController(), "Siapkan acara", null, onBack = noop) { m ->
+            SetupStepContent(
+                index = 1, total = 10, title = "Nama acara",
+                help = "Nama yang dilihat staf di daftar acara dan laporan. Tanggal dan lokasi membantu menemukan acara nanti.",
+                required = true, current = listOf("Snapsi x Ayu & Bima", "Tanggal: Sabtu, 12 Desember 2026", "Lokasi: Gedung Serbaguna Bandung"),
+                problem = null, editing = false, onUse = noop, onEdit = noop, onCloseEditor = noop, onBack = noop, onSkip = null, onNext = noop, modifier = m,
+            )
+        }
+    }
+
+    @Test fun s05SetupLayouts() {
+        val cards = builtInCards()
+        shot("s05b-setup-2-layouts") {
+            StaffScaffold(rememberNavController(), "Siapkan acara", null, onBack = noop) { m ->
+                SetupStepContent(
+                    index = 2, total = 10, title = "Template & frame",
+                    help = "Layout strip yang bisa dipilih tamu (minimal 1). Impor frame sendiri (PNG/JPG) juga di sini.",
+                    required = true, current = listOf("2 layout dipilih", "•  strip klasik", "•  grid 2×2"),
+                    problem = null, editing = false, onUse = noop, onEdit = noop, onCloseEditor = noop, onBack = noop, onSkip = null, onNext = noop, modifier = m,
+                    preview = {
+                        androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(8f))) {
+                            cards.take(2).forEach { c ->
+                                c.preview?.let { androidx.compose.foundation.Image(it, null, Modifier.height(androidx.compose.ui.unit.Dp(140f)).aspectRatio(c.aspect)) }
+                            }
+                        }
+                    },
+                )
+            }
+        }
+    }
+
+    @Test fun s05SetupPackages() = shot("s05c-setup-4-packages") {
+        StaffScaffold(rememberNavController(), "Siapkan acara", null, onBack = noop) { m ->
+            SetupStepContent(
+                index = 4, total = 10, title = "Paket & harga",
+                help = "Yang didapat tamu: 1 sampai 3 paket (nama, harga, jumlah cetak). Pilih berbayar atau gratis.",
+                required = true, current = listOf("Berbayar dengan QRIS", "1 strip · Rp 15.000 · cetak 1", "2 strip · Rp 25.000 · cetak 2", "3 strip · Rp 35.000 · cetak 3"),
+                problem = null, editing = false, onUse = noop, onEdit = noop, onCloseEditor = noop, onBack = noop, onSkip = null, onNext = noop, modifier = m,
+                preview = {
+                    androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(8f))) {
+                        androidx.compose.material3.FilterChip(true, {}, label = { Text("Berbayar (QRIS)") })
+                        androidx.compose.material3.FilterChip(false, {}, label = { Text("Gratis") })
+                    }
+                },
+            )
+        }
+    }
+
+    @Test fun s05SetupSummary() = shot("s05d-setup-10-summary") {
+        StaffScaffold(rememberNavController(), "Siapkan acara", null, onBack = noop) { m ->
+            SetupSummaryContent(
+                rows = listOf(
+                    SummaryRow(SetupStep.NAME, StepStatus.DONE, "Snapsi x Ayu & Bima"),
+                    SummaryRow(SetupStep.LAYOUTS, StepStatus.DONE, "2 layout dipilih"),
+                    SummaryRow(SetupStep.TEXTS, StepStatus.SKIPPED, "Judul: Snapsi x Ayu & Bima"),
+                    SummaryRow(SetupStep.PACKAGES, StepStatus.DONE, "Berbayar dengan QRIS"),
+                    SummaryRow(SetupStep.PAYMENT, StepStatus.MISSING, "Belum ada QRIS di tablet ini"),
+                    SummaryRow(SetupStep.IDLE, StepStatus.DONE, "Tampilan: Gambar"),
+                    SummaryRow(SetupStep.SOUND, StepStatus.DONE, "Hitung mundur: suara (Indonesia)"),
+                    SummaryRow(SetupStep.SURVEY, StepStatus.SKIPPED, "Persetujuan: mati"),
+                    SummaryRow(SetupStep.FLOW, StepStatus.TODO, "Layar lihat hasil: mati"),
+                ),
+                done = 7, total = 10, onJump = {}, onSave = noop, onBack = noop, modifier = m,
             )
         }
     }
