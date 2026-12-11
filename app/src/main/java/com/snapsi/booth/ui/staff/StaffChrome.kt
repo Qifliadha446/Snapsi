@@ -118,7 +118,7 @@ fun StaffModePill(text: String, modifier: Modifier = Modifier) {
 
 /**
  * "Mulai booth": checks readiness, then turns kiosk on (screen pinning unless test mode) and opens the guest idle
- * screen. 1.1.0 (D163): with a red REQUIRED item (device checks, or the event's name, layouts, packages, QRIS) a
+ * screen. 1.1.0 (D164): with a red REQUIRED item (device checks, or the event's name, layouts, packages, QRIS) a
  * dialog lists what's missing — "Lengkapi" (default) or "Tetap mulai", which asks a second time. Optional event
  * items (idle screen, survey) never block. Returns the function to call.
  */

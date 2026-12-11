@@ -6,6 +6,16 @@ Labels are given as **Indonesian (English)**, because the app is in Indonesian b
 
 > Versi Bahasa Indonesia: [04 Staff Guide (ID)](04%20Staff%20Guide%20%28ID%29.md)
 
+## How to run a booth from scratch (1.1.0)
+
+1. **New event:** Dashboard or Events → **Acara baru**. The guide **Siapkan acara** (Set up event) opens.
+2. **Start:** choose **Mulai baru** (Snapsi defaults) or **Salin dari acara sebelumnya** (copies layouts, frame, strip text, packages, payment, idle screen, sound, survey and guest flow; never photos or records).
+3. **The guide:** one step per screen, "langkah n dari 10". Each step shows what is set now: **Pakai ini** (Use this) keeps it, **Ubah** (Change) opens the normal editor right there, **Lewati** (Skip) only on optional steps. Required: **Nama**, **Template & frame** (at least 1 layout), **Paket & harga** (choose paid or **Gratis**) and **Pembayaran** when guests pay (a valid QRIS; use **Tes tampilan QR**). Each step is saved at once; leave any time and the dashboard card **Setup acara n/10 → Lanjutkan setup** brings you back to the first unfinished step.
+4. **Ringkasan** (Summary): ✓ / "dilewati" / red "belum"; tap a row to go back to it. **Simpan & cek kesiapan** opens Cek kesiapan.
+5. **Cek kesiapan:** two groups, **Acara** (this event) and **Perangkat** (this tablet: printer, test print, paper, Wi-Fi, camera, storage, battery). Paper is green only when strips left are above the warning level **and** at least 1 spare roll is set. Tap **perbaiki** on every red row.
+6. **mulai booth.** If something required is still red, a dialog lists it: **Lengkapi** (Complete it) takes you there; **Tetap mulai** (Start anyway) asks once more. The optional idle screen and survey never block.
+7. **After the event:** Dashboard → **Selesai acara** (export, then close the event).
+
 ## Before you start: when is the PIN asked?
 
 - When the booth is **unlocked** (you are on the staff screens, kiosk off), most staff actions run **without** the PIN.
@@ -35,6 +45,7 @@ Changes are saved immediately; there is no Save button except for the Wi-Fi form
 | **Update x.y.z tersedia** banner | Only when a new Snapsi version is available (staff screens only, never guests). **Update** opens Settings → About → Update aplikasi. After an update the dashboard shows "Snapsi sudah diperbarui ke x.y.z" with what's new, once. |
 | **mulai booth** (start booth) | Runs the readiness check, then turns on kiosk mode and opens the guest idle screen. |
 | **Readiness card** | "Booth siap" or the number of checks that need attention; **Cek** opens the readiness screen. |
+| **Setup acara n/10** (1.1.0) | Progress of the **Siapkan acara** guide for the active event. Green when every required step is done; otherwise it names what is still required. **Lanjutkan setup** opens the first unfinished step. |
 | **Media acara** (Event media) | All photos, strips and GIFs of the event; share, print or delete a session. |
 | **Mulai mode slideshow** | Full-screen slideshow of the latest photos (leave: press and hold the top-right corner + PIN). |
 | **Tiles** | Acara, Layout & Frame, Paket & Harga, Pembayaran, Printer, Wi-Fi & Download, Kamera, Alur Tamu, Layar Idle & Suara, Survei & Persetujuan, Galeri & Tampilan, Laporan, Backup, Kiosk & PIN, Tentang. |
@@ -52,7 +63,8 @@ Note: the **Layar Idle & Suara** tile opens the idle screen settings. The sound 
 
 The event list. Tap a card to make it the active event. Icons on each card: **pencil** (Ubah / Edit), **copy** (Duplikat acara / Duplicate) and **delete**.
 
-- **Duplicate** copies the settings and the links to the event's layouts and images, not photos or records. The copy is called "<name> (salinan)".
+- **Duplicate** copies the settings, the links to the event's layouts and images, and its own files (idle video and image, music, voice), not photos or records. The copy is called "<name> (salinan)" and opens the **Siapkan acara** guide so every step is checked once more (1.1.0).
+- **Acara baru** (New event) creates "Snapsi x" and opens the guide; the name is step 1 (1.1.0).
 - **Delete** asks "Hapus "<name>"?". Tick **Hapus juga foto dan catatannya** (Also delete its photos and records) to remove those too. Records can't be deleted while a payment is still open.
 
 ### Event editor (pencil icon, or the "Acara" tab in Settings) — per event
@@ -74,7 +86,7 @@ The editor also contains the sections **Alur tamu**, **Mode pemotretan**, **Mula
 
 | Option | Default | Recommended | What it does / when to change |
 |---|---|---|---|
-| **Layar idle** mode: Video / Latar kamera langsung / Slideshow strip terbaru | Video | Video with an event clip, or slideshow once photos exist | What guests see while waiting. Video without a file shows the snapsi logo. Live camera shows the camera picture. Slideshow shows recent photos. |
+| **Layar idle** mode: Video / Gambar / Latar kamera langsung / Slideshow strip terbaru / Logo | Video | Video with an event clip, or slideshow once photos exist | What guests see while waiting. Video without a file shows the snapsi logo. **Gambar** (Image, 1.1.0) shows one JPG/PNG full screen: **Pilih gambar**, then **Penuhi layar** (fill, may crop) or **Tampilkan utuh** (fit). The image is copied into the event, so it goes along with export and backup. Live camera shows the camera picture. Slideshow shows recent photos. Logo shows only the snapsi logo. |
 | **Detik per foto** (Seconds per photo), slideshow only | 60 s | 5–10 s | How long each photo stays in the idle slideshow. The field accepts 3–600 s, but the app stores at least **15 s**. |
 | **Judul di layar idle** (Title, optional) | empty | Event name | Large text on the idle screen. |
 | **Subjudul** (Subtitle, optional) | empty | Date or hashtag | Smaller text under the title. |

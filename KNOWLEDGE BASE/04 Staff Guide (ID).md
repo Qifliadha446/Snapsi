@@ -4,6 +4,16 @@ Panduan ini menjelaskan dasbor staf dan **setiap layar pengaturan**: tiap opsi, 
 
 > English version: [04 Staff Guide](04%20Staff%20Guide.md)
 
+## Cara jalanin booth dari nol (1.1.0)
+
+1. **Acara baru:** Dasbor atau Acara → **Acara baru**. Panduan **Siapkan acara** terbuka.
+2. **Mulai:** pilih **Mulai baru** (pengaturan bawaan Snapsi) atau **Salin dari acara sebelumnya** (menyalin layout, frame, teks strip, paket, pembayaran, layar idle, suara, survei dan alur tamu; foto dan catatan tidak pernah ikut).
+3. **Panduan:** satu langkah per layar, "langkah n dari 10". Tiap langkah menampilkan yang terpasang sekarang: **Pakai ini** untuk memakainya, **Ubah** membuka editor biasa di tempat, **Lewati** hanya untuk langkah opsional. Wajib: **Nama**, **Template & frame** (minimal 1 layout), **Paket & harga** (pilih berbayar atau **Gratis**) dan **Pembayaran** bila tamu membayar (QRIS valid; coba **Tes tampilan QR**). Tiap langkah langsung tersimpan; keluar kapan saja, kartu dasbor **Setup acara n/10 → Lanjutkan setup** membawa kembali ke langkah pertama yang belum selesai.
+4. **Ringkasan:** ✓ / "dilewati" / merah "belum"; ketuk baris untuk kembali ke langkah itu. **Simpan & cek kesiapan** membuka Cek kesiapan.
+5. **Cek kesiapan:** dua grup, **Acara** (acara ini) dan **Perangkat** (tablet ini: printer, tes cetak, kertas, Wi-Fi, kamera, penyimpanan, baterai). Kertas hijau hanya bila sisa strip di atas batas peringatan **dan** stok rol cadangan minimal 1. Ketuk **perbaiki** di setiap baris merah.
+6. **mulai booth.** Bila masih ada yang wajib berwarna merah, muncul dialog daftarnya: **Lengkapi** membawa ke sana; **Tetap mulai** bertanya sekali lagi. Layar idle dan survei (opsional) tidak pernah menghalangi.
+7. **Setelah acara:** Dasbor → **Selesai acara** (ekspor, lalu tutup acara).
+
 ## Sebelum mulai: kapan PIN diminta?
 
 - Saat booth **tidak terkunci** (Anda di layar staf, kios mati), sebagian besar tindakan staf berjalan **tanpa** PIN.
@@ -33,6 +43,7 @@ Perubahan langsung tersimpan; tidak ada tombol Simpan kecuali untuk form Wi-Fi d
 | Spanduk **Update x.y.z tersedia** | Hanya saat ada versi Snapsi baru (khusus layar staf, tidak pernah untuk tamu). **Update** membuka Pengaturan → Tentang → Update aplikasi. Setelah update, dasbor menampilkan "Snapsi sudah diperbarui ke x.y.z" beserta yang baru, sekali saja. |
 | **mulai booth** | Menjalankan cek kesiapan, lalu menyalakan mode kios dan membuka layar idle tamu. |
 | **Kartu kesiapan** | "Booth siap" atau jumlah cek yang perlu diperbaiki; **Cek** membuka layar kesiapan. |
+| **Setup acara n/10** (1.1.0) | Kemajuan panduan **Siapkan acara** untuk acara aktif. Hijau bila semua langkah wajib selesai; bila belum, kartu menyebut yang masih wajib. **Lanjutkan setup** membuka langkah pertama yang belum selesai. |
 | **Media acara** | Semua foto, strip dan GIF acara; bagikan, cetak atau hapus sesi. |
 | **Mulai mode slideshow** | Slideshow layar penuh foto terbaru (keluar: tekan lama pojok kanan atas + PIN). |
 | **Ubin** | Acara, Layout & Frame, Paket & Harga, Pembayaran, Printer, Wi-Fi & Download, Kamera, Alur Tamu, Layar Idle & Suara, Survei & Persetujuan, Galeri & Tampilan, Laporan, Backup, Kiosk & PIN, Tentang. |
@@ -50,7 +61,8 @@ Catatan: ubin **Layar Idle & Suara** membuka pengaturan layar idle. Pengaturan s
 
 Daftar acara. Ketuk kartu untuk menjadikannya acara aktif. Ikon di setiap kartu: **pensil** (Ubah), **salin** (Duplikat acara) dan **hapus**.
 
-- **Duplikat** menyalin pengaturan dan tautan ke layout dan gambar acara, bukan foto atau catatan. Salinannya bernama "<nama> (salinan)".
+- **Duplikat** menyalin pengaturan, tautan ke layout dan gambar acara, serta file acara itu sendiri (video dan gambar idle, musik, suara), bukan foto atau catatan. Salinannya bernama "<nama> (salinan)" dan membuka panduan **Siapkan acara** supaya tiap langkah dicek sekali lagi (1.1.0).
+- **Acara baru** membuat "Snapsi x" dan membuka panduan; nama acara adalah langkah 1 (1.1.0).
 - **Hapus** bertanya "Hapus "<nama>"?". Centang **Hapus juga foto dan catatannya** untuk ikut menghapusnya. Catatan tidak dapat dihapus selama masih ada pembayaran yang terbuka.
 
 ### Editor acara (ikon pensil, atau tab "Acara" di Pengaturan) — per acara
@@ -72,7 +84,7 @@ Editor juga berisi bagian **Alur tamu**, **Mode pemotretan**, **Mulai tanpa sent
 
 | Opsi | Bawaan | Saran | Fungsi / kapan diubah |
 |---|---|---|---|
-| **Layar idle**: Video / Latar kamera langsung / Slideshow strip terbaru | Video | Video acara, atau slideshow setelah ada foto | Tampilan saat booth menunggu. Video tanpa file menampilkan logo snapsi. |
+| **Layar idle**: Video / Gambar / Latar kamera langsung / Slideshow strip terbaru / Logo | Video | Video acara, atau slideshow setelah ada foto | Tampilan saat booth menunggu. Video tanpa file menampilkan logo snapsi. **Gambar** (1.1.0) menampilkan satu JPG/PNG layar penuh: **Pilih gambar**, lalu **Penuhi layar** (bisa terpotong) atau **Tampilkan utuh**. Gambar disalin ke dalam acara, jadi ikut saat ekspor dan backup. **Logo** hanya menampilkan logo snapsi. |
 | **Detik per foto** (khusus slideshow) | 60 dtk | 5–10 dtk | Lama tiap foto. Kolom menerima 3–600 dtk, tetapi aplikasi menyimpan minimal **15 dtk**. |
 | **Judul di layar idle (opsional)** | kosong | Nama acara | Teks besar di layar idle. |
 | **Subjudul (opsional)** | kosong | Tanggal atau hashtag | Teks kecil di bawah judul. |

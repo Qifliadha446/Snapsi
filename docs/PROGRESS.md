@@ -299,3 +299,17 @@ Branch `feature/1.1-updater-printer`. Decisions D150–D161. versionCode 2, vers
 - Run TEST-CHECKLIST U1/U2 on the booth Tab with the real printer, especially 1.1.0 → 1.1.1 and the wrong-signature refusal.
 - The repository must be public before the app can see `update.json` (private repo = 404 → "Info update tidak ditemukan").
 - Note which printers accept ESC 7 heat settings, and save each printer's working values as a preset.
+
+## Snapsi 1.1.0 — "Siapkan acara" guided event setup — code done (device tests pending)
+Branch `feature/1.1-updater-printer`. Decisions D162–D167. TEST-CHECKLIST U3.
+
+| Part | Status |
+|---|---|
+| Guide (`core/setup/EventSetup` pure + tested, `ui/setup/SetupScreen` + stateless `SetupContent`) | Done — 10 steps, Pakai ini / Ubah (existing editors inline) / Lewati, saved per step, resume at the first unfinished step. Opens on Acara baru, Duplikat, the dashboard card "Setup acara n/10", Settings → Acara and red rows in Cek kesiapan. Start fresh or copy from an earlier event (`data/repo/EventCopy`, no records). |
+| Cek kesiapan + mulai booth | Done — groups Acara / Perangkat, perbaiki → guide step; paper needs strips above the warning level and a spare roll; start dialog with Lengkapi (default) / Tetap mulai + second confirmation; optional items never block. |
+| Idle image mode | Done — "Gambar" (JPG/PNG, fill or fit) copied into the event's files; travels with export and backup. Also "Logo". |
+| Checks | `testDebugUnitTest` 440 tests, 0 failures (14 new in `core/SetupGuideTest`, 1 in `data/EventCopyTest`; design check 200 shots incl. s05 guide steps 1, 2, 4, summary and the grouped s02 readiness); `assembleDebug` OK. |
+
+### Follow-ups
+- Run TEST-CHECKLIST U3 on the booth tablet (frame import from inside the guide, QR test, idle image on the real screen).
+- Build note: a VS Code Java (25.0.5.1, no `jlink`) is now auto-detected by Gradle and breaks the build; run Gradle with `--no-daemon -Dorg.gradle.java.installations.auto-detect=false -Dorg.gradle.java.installations.paths=<Android Studio jbr>` or stop the VS Code Gradle daemon.
