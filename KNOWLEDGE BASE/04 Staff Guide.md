@@ -31,7 +31,8 @@ Changes are saved immediately; there is no Save button except for the Wi-Fi form
 | **Sesi hari ini** (Sessions today) | Completed sessions of the active event today. |
 | **Pendapatan hari ini** (Revenue today) | The sum of payments marked paid today. Only QRIS payments bring money: voucher and free sessions are recorded at Rp 0. |
 | **Strip dicetak hari ini** (Strips printed today) | All strips sent to the printer today, **including staff reprints**. |
-| **Sisa kertas** (Paper left) | "≈ n strip" from the paper counter. |
+| **Sisa kertas** (Paper left) | "≈ n strip" from the paper counter and the spare rolls in stock. Red when paper is low or spare rolls run out. **Tap it** to open **Atur kertas** (see Paper roll below). |
+| **Update x.y.z tersedia** banner | Only when a new Snapsi version is available (staff screens only, never guests). **Update** opens Settings → About → Update aplikasi. After an update the dashboard shows "Snapsi sudah diperbarui ke x.y.z" with what's new, once. |
 | **mulai booth** (start booth) | Runs the readiness check, then turns on kiosk mode and opens the guest idle screen. |
 | **Readiness card** | "Booth siap" or the number of checks that need attention; **Cek** opens the readiness screen. |
 | **Media acara** (Event media) | All photos, strips and GIFs of the event; share, print or delete a session. |
@@ -193,17 +194,22 @@ At least one capture mode must be on, otherwise the start-up warns "belum ada mo
 
 | Option | Default | Recommended | What it does / when to change |
 |---|---|---|---|
+| **Preset printer** (1.1.0) | 80 mm standar | Your printer's preset | **80 mm standar** (1024 B / 20 ms / 50 ms), **80 mm pelan (printer murah/lama)** (512 B / 40 ms / 100 ms), **58 mm** (384 dots, no cutter) or **Kustom**. A preset fills paper width, cutter and sending speed only. **Simpan pengaturan sekarang sebagai preset** saves your values under a name (e.g. the printer model), max 5; **Hapus preset** removes one. |
 | Paired device list | none | Your 80 mm printer | Pair in Android Bluetooth first (**Buka pengaturan Bluetooth**). The status shows "Terhubung" or "Tidak terhubung (terhubung saat mencetak)". |
 | **Uji cetak** (Test print) | — | Before every event | The ruler must reach both edges; the grey steps must look different. Also makes the readiness row "Tes cetak hari ini" green. |
 | **Putuskan** (Disconnect) | — | — | Drops the Bluetooth link. |
+| **Sambung ulang otomatis** (Reconnect automatically, 1.1.0) | on | on | While the booth runs, Snapsi reconnects by itself when Bluetooth drops (after 2, 5, 10, 30 s, then every minute). The dashboard, quick menu and this screen show "Printer terputus — menyambung ulang (percobaan n)…". If it is off, the readiness screen shows a "Perhatian" note. |
+| **Tombol cepat: Dorong kertas / Potong** (1.1.0) | — | — | **Dorong kertas** feeds about 3 cm of paper; **Potong** cuts (only with the cutter on). Both are greyed out while something prints. |
 | Paper width: **80 mm (576 titik)** / **58 mm (384 titik)** | 80 mm | Match your printer | Wrong width = cut off or narrow prints. |
 | **Potong setiap selesai cetak** (Cut after each print) | on | on | Printers without a cutter ignore it. |
+| **Kepekatan cetak** (Print darkness, 1.1.0) | 0 | 0, then adjust | −3…+3. Move to **+** when prints are too pale, to **−** when too dark. It adjusts the brightness for you — use this first; the sliders below are for fine tuning. |
 | **Kecerahan** (Brightness) | 10 | 0–20 | −50…50. Raise if prints are too dark. |
 | **Kontras** (Contrast) | 1.1 | 1.0–1.3 | 0.5–2.0. |
 | **Gamma** | 1.6 | 1.4–1.8 | 1.0–2.2. Higher lightens mid-tones (faces). |
 | **Dithering** | Floyd–Steinberg | Floyd–Steinberg for photos | Also Atkinson (lighter, more contrast) and **Ambang** (threshold; text only). |
 | **Kembalikan ke bawaan** | — | — | Resets the four quality settings. |
-| **Pengaturan pengiriman lanjutan** (Advanced sending) | rows per band 128, chunk 1024, pause between chunks 20 ms, pause between bands 50 ms | defaults | Lower the chunk size or raise the pauses if prints stop half way or come out garbled. |
+| **Pengaturan pengiriman lanjutan** (Advanced sending) | rows per band 128, chunk 1024, pause between chunks 20 ms, pause between bands 50 ms | defaults | Lower the chunk size or raise the pauses if prints stop half way or come out garbled (or pick the **80 mm pelan** preset). |
+| **Kirim pengaturan panas ke printer** (in Advanced, 1.1.0) | off | off | Sends the printer's heat command (ESC 7) following the darkness before every print. **Not all printers support it** — many ignore it. Turn it off if prints look strange. |
 | **Pratinjau** | — | — | Shows how the printer will print a sample. |
 | **Antrean cetak** (Print queue) | — | — | Waiting/failed prints with **Coba lagi** / **Batal**. |
 
@@ -211,11 +217,27 @@ At least one capture mode must be on, otherwise the start-up warns "belum ada mo
 
 | Option | Default | Limits | What it does |
 |---|---|---|---|
-| **Panjang gulungan** (Roll length) | 30 m | 1–500 m | Length of a full roll. |
 | **Kertas lebih per strip** (Feed per strip) | 15 mm | 0–100 mm | Paper fed out to the cutter after each strip. |
-| **Gulungan baru** (New roll) | — | — | Tap when you fit a new roll; the counter starts from zero. |
+| **Atur kertas** (Set up paper, 1.1.0) | — | — | Opens the dialog below. Also opens when you tap the **Sisa kertas** card on the dashboard. |
+| **Gulungan baru** (New roll) | — | — | Tap when you fit a new roll; the counter starts from zero and **one spare roll is taken from the stock** (never below 0). |
 
-The screen shows "Kertas: kira-kira sisa n strip (x dari y m terpakai)". Below 15 strips it warns to have a new roll ready. The count is an **estimate**.
+**Atur kertas** dialog (saved together with **Simpan**):
+
+| Field | Default | What it does |
+|---|---|---|
+| **Sisa strip di rol ini** (Strips left on this roll) | the current estimate | Type what you counted; the counter continues from this number (written to the records). |
+| **Stok rol cadangan** (Spare rolls in stock) | 0 | How many full rolls you have with you. **Gulungan baru** takes one. With 1 or 0 spare rolls **and** low paper, the dashboard and readiness screen warn you. |
+| **Ukuran rol** (Roll size): **Meter** / **Strip per rol** | Meter, 30 m | Metres = the roll length printed on the box. Strips per roll = how many strips a roll gave you last time (e.g. 120); the estimate then follows that number. |
+| **Batas peringatan kertas** (Low-paper warning level) | 15 strips | Below this many strips the dashboard warns. 0 = never warn. |
+
+The screen shows "Kertas: kira-kira sisa n strip (x dari y m terpakai)" (or "(rol berisi n strip)") and "Rol cadangan: n". The count is an **estimate**. Users of 1.0.0 keep their 30 m / 15 mm values.
+
+### Print limits per session (on the Printer screen) — per device (1.1.0)
+
+| Option | Default | What it does |
+|---|---|---|
+| **Maks cetak tambahan per sesi** (Max extra prints per session) | 3 | Paid or voucher copies beyond the package. When reached, the guest sees "Batas cetak tambahan untuk sesi ini sudah tercapai." 0 = no limit. |
+| **Maks cetak ulang staf per sesi** (Max staff reprints per session) | 2 | Free staff prints of one session (quick menu reprint, Media acara → Cetak). When reached: "Batas cetak ulang staf untuk sesi ini sudah tercapai". 0 = no limit. Staff reprints never use up the guest's own copies. |
 
 ## Wi-Fi & download (tile "Wi-Fi & Download", tab "Berbagi & Wi-Fi") — per device
 
@@ -346,6 +368,7 @@ Each code shows its kind, expiry and "sisa n dari m" (n of m left).
 | **Ekspor diagnostik** | A zip with logs and device info (no secrets) for support. |
 | **Kosongkan antrean cetak** | Cancels all waiting prints. |
 | **Reset data aplikasi** | Deletes everything except the device id (PIN, two confirmations). See [Backup and Reset](05%20Features/Backup%20and%20Reset.md). |
+| **Update aplikasi** (App update, 1.1.0) | Current version, **Terakhir dicek** (last checked), status (Sudah versi terbaru / Update x.y.z tersedia + what's new / Mengunduh… / Siap dipasang / a problem), **Cek update** and **Update sekarang**. Switches **Cek update otomatis** and **Download otomatis kalau ada update** (both on). See *Updating Snapsi* below. |
 
 The support line is a placeholder: "Tautan syarat dan kebijakan privasi akan ditambahkan di sini."
 
@@ -385,7 +408,16 @@ A static QRIS can't be checked automatically. Always check before confirming. Ev
 
 ### Reprinting
 
-Quick menu → **Cetak ulang strip terakhir** (the newest strip). For an older strip: dashboard → **Media acara** → open the session → **Cetak**.
+Quick menu → **Cetak ulang strip terakhir** (the newest strip). For an older strip: dashboard → **Media acara** → open the session → **Cetak**. Each session allows **Maks cetak ulang staf per sesi** staff reprints (default 2, Printer screen).
+
+### Updating Snapsi (1.1.0)
+
+1. Before or after an event (not during one): when the dashboard shows **Update x.y.z tersedia**, tap **Update** (or Settings → About → **Cek update**). The tablet needs internet for this; booth Wi-Fi without internet is fine the rest of the time.
+2. Read what's new, tap **Update sekarang**, enter the PIN and confirm.
+3. **Only the first time on a tablet:** Snapsi explains that Android must allow it to install updates. Tap **Buka pengaturan**, turn on **Izinkan dari sumber ini** (Allow from this source), press Back. The update continues.
+4. Android may ask "Update this app?" → **Update**. Snapsi closes for a moment and opens again (or tap the notification "Snapsi diperbarui ke x.y.z"). Events, photos, layouts, records and settings stay.
+
+The update is refused if a guest session or the booth is running, kiosk mode (screen pinning) is on, the battery is under 30 % without a charger, or prints are still waiting — the app tells you which. It also refuses any file that isn't the genuine Snapsi update (wrong size, checksum or signature). If installing fails, **Coba lagi** tries again without downloading again.
 
 ### Pausing
 
@@ -393,7 +425,8 @@ Quick menu → **Istirahat sebentar**. Guests see "istirahat sebentar ya!". Tap 
 
 ### Changing the paper roll
 
-- Planned: quick menu → **Ganti rol kertas**, or Printer → **Gulungan baru**.
+- Planned: quick menu → **Ganti rol kertas**, or Printer → **Gulungan baru** (takes one roll from **Stok rol cadangan**).
+- Counted the paper yourself? Dashboard → tap **Sisa kertas** → **Atur kertas** → type **Sisa strip di rol ini**.
 - When the counter reaches 0, the next print stops and the printing screen asks staff "Ganti rol kertas?" (after the PIN): **Rol baru dipasang** (new roll fitted, counter reset, print continues), **Cetak saja** (print anyway, the counter is only an estimate) or **Batalkan cetak**.
 - If the printer itself reports "Kertas printer habis", fit a new roll; the print continues by itself (the app checks every 5 seconds). Tap Gulungan baru so the counter is right.
 

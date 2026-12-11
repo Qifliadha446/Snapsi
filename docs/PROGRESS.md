@@ -284,3 +284,18 @@ Brief: phone polish (tablet portrait stays primary), splash fix, layout-selectio
 - Run `gradlew lintDebug` (target: 0 errors).
 - Smoke-test the release APK on the real booth tablet and printer.
 - Keystore: `C:\Users\<user>\SnapsiKeys\` — back it up (see docs/RELEASE.md).
+
+## Snapsi 1.1.0 — in-app updater + paper/printer settings — code done (device tests pending)
+Branch `feature/1.1-updater-printer`. Decisions D150–D161. versionCode 2, versionName 1.1.0.
+
+| Part | Status |
+|---|---|
+| A In-app updater (`update/`: `UpdateRules` pure + tested, `UpdateManager`, `UpdateInstallReceiver`, `UpdatedReceiver`) | Done — GitHub `update.json` feed, 6-hour automatic checks (silent without internet), auto download to `cacheDir/updates`, size/SHA-256/package/version/signing-certificate checks, PackageInstaller session, install rules (guest session, booth, kiosk, battery, prints), staff PIN, one-time "Install unknown apps" step, after-update cleanup + audit + notification + dashboard snackbar. UI: Settings → About "Update aplikasi", dashboard banner. R8 keeps `UpdateInfo`/`PrinterPreset`. |
+| B Paper and printer | Done — "Atur kertas" dialog (dashboard paper card + Printer → Paper roll): strips left, spare rolls, metres or strips per roll, warning level; presets (3 built-in + 5 own); "Kepekatan cetak" slider + optional ESC 7 heat; auto-reconnect with back-off and status; quick "Dorong kertas" / "Potong"; per-session limits for extra prints and staff reprints; readiness soft warnings (spare rolls, auto-reconnect off). |
+| C Release tooling and docs | Done — `tools/make-release.ps1`, docs/RELEASE.md (publishing updates), TEST-CHECKLIST "Snapsi 1.1.0" (U1, U2), staff guides EN + ID. |
+| Checks | `testDebugUnitTest` 394 tests, 0 failures (25 new in `core/V11Test`); `assembleDebug` OK; R8 (`minifyReleaseWithR8`) OK; lint see below. |
+
+### Follow-ups
+- Run TEST-CHECKLIST U1/U2 on the booth Tab with the real printer, especially 1.1.0 → 1.1.1 and the wrong-signature refusal.
+- The repository must be public before the app can see `update.json` (private repo = 404 → "Info update tidak ditemukan").
+- Note which printers accept ESC 7 heat settings, and save each printer's working values as a preset.
